@@ -93,7 +93,7 @@ summary{font-weight:700}
 <label>Subclasse<select data-ff="sub"><option value="">Não definida</option><option>DPS</option><option>Tank</option><option>Anômalo</option><option>Suporte</option></select></label>
 <div class="gr"><label>Singularidade<input type="number" inputmode="numeric" data-ff="sing"></label><label>Dinheiro<input data-ff="dinheiro"></label></div>
 <label>Trauma ou singularidade<textarea data-ff="trauma" rows="3"></textarea></label>
-<label>Condições<input data-ff="cond"></label>
+<label>Condições<input data-ff="cond"></label><label>Itens e equipamentos<textarea data-ff="itens" rows="3"></textarea></label>
 <div id="absb" hidden><label>Habilidades absorvidas (Devorar e Evoluir, até 5, com aprovação do mestre)</label><input data-ff="abs0" placeholder="1."><input data-ff="abs1" placeholder="2."><input data-ff="abs2" placeholder="3."><input data-ff="abs3" placeholder="4."><input data-ff="abs4" placeholder="5."></div>
 </div></div>
 <div id="dyn"></div><div id="evo"></div>
@@ -107,7 +107,7 @@ summary{font-weight:700}
 <li>Postura: usei 10 + o maior entre VIG e AGI + armadura. O livro escreve “VIG/AGI”.</li>
 <li>N.E. inicial: o livro não diz com quanto começa. Escolha o valor combinado na mesa.</li>
 <li>Não sei se o +3 de perícia da raça soma com o treinamento (+5). Mostro os dois separados.</li>
-<li>Ghoul (PE), Maldições (SAN) e Zyrions (SAN) estão sem sinal no livro. Tratei como positivos.</li><li>Atributos: o livro que li diz “distribua 4 pontos, máximo 3 por atributo” e não fala em zerar. Implementei a regra que você me passou (0 a 4, trocando pontos entre atributos). A caixa “Usar só a regra do livro” volta ao padrão do livro. Confirme com o mestre.</li><li>“(LVL)” nas habilidades de Caminho: o livro não diz o que é. Mostro o texto como está.</li><li>Rolagens: o livro não explica como rolar testes de perícia. Usei o padrão de rolar um d20 por ponto do atributo e ficar com o maior, mais +5 se treinada. Para ataques, d12 + perícia. Se o mestre usar outra regra, troque o modo para Soma ou me avise.</li><li>Não sei se Forçar Capacidades e as Habilidades de Postura são livres para todos ou precisam ser aprendidas. Deixei todas disponíveis.</li>
+<li>Ghoul (PE), Maldições (SAN) e Zyrions (SAN) estão sem sinal no livro. Tratei como positivos.</li><li>Atributos: o livro que li diz “distribua 4 pontos, máximo 3 por atributo” e não fala em zerar. Implementei a regra que você me passou (0 a 4, trocando pontos entre atributos). A caixa “Usar só a regra do livro” volta ao padrão do livro. Confirme com o mestre.</li><li>Passiva Espiritual (5%): o livro não explica o que ela é. Deixei um campo livre, separado da passiva da raça, que aparece com as habilidades da raça.</li><li>“(LVL)” nas habilidades de Caminho: o livro não diz o que é. Mostro o texto como está.</li><li>Rolagens: o livro não explica como rolar testes de perícia. Usei o padrão de rolar um d20 por ponto do atributo e ficar com o maior, mais +5 se treinada. Para ataques, d12 + perícia. Se o mestre usar outra regra, troque o modo para Soma ou me avise.</li><li>Não sei se Forçar Capacidades e as Habilidades de Postura são livres para todos ou precisam ser aprendidas. Deixei todas disponíveis.</li>
 </ul></div>
 
 </section>
@@ -119,8 +119,9 @@ var R=[["Humanos",5,0,0,"Engenharia","Conhecimento","Sem passiva separada"],["Av
 var AN=["Força","Agilidade","Intelecto","Presença","Vigor"],AS=["FOR","AGI","INT","PRE","VIG"];
 var SK=["Acrobacia", "Adestramento", "Artes", "Atletismo", "Ciência", "Conhecimento", "Crime", "Diplomacia", "Enganação", "Engenharia", "Fortitude", "Furtividade", "Iniciativa", "Intimidação", "Intuição", "Investigação", "Luta", "Lábia", "Mana", "Medicina", "Ocultismo", "Percepção", "Pilotagem", "Pontaria", "Pressão", "Profissão", "Reflexos", "Religião", "Sobrevivência", "Tecnologia", "Tática", "Vontade"];
 var K="amnesya-fichas-v1";
+function bdown(){var x=R[C.race],V=C.a[4],Pr=C.a[3],n=C.ne,A=n>=45;return '<div class="sub" style="margin-top:8px">PV = 17 + VIG '+V+' ('+sg(x[1])+' raça) + N.E. '+n+' × '+(1+V)+' = '+(n*(1+V))+(A?' + Amplificação '+(4+V):'')+'<br>PE = 4 + PRE '+Pr+' ('+sg(x[2])+' raça) + N.E. '+n+' × '+(1+Pr)+' = '+(n*(1+Pr))+(A?' + Amplificação '+(3+Pr):'')+'<br>Sanidade = 16 ('+sg(x[3])+' raça) + N.E. '+n+' × 2 = '+(n*2)+(A?' + Amplificação 6':'')+'<br>Postura = 10 + maior entre VIG e AGI ('+Math.max(V,C.a[1])+') + armadura '+C.arm+((C.f||{}).sub==="Tank"?' + Tank 2':'')+'</div>'}
 function ruleTxt(){return "Todos começam em 1 e você tem 4 pontos livres. "+(C.rl?"Regra do livro: mínimo 1 e máximo 3 por atributo.":"Você pode baixar um atributo até 0 e passar esse ponto para outro, até o máximo de 4. O total de pontos não muda: para aumentar um atributo além dos pontos livres, tem que zerar outro.")+" Cada aumento de atributo por N.E. dá +1 ponto e +1 no máximo. Com 0 num atributo, o site rola 2 dados e fica com o menor (confirme com o mestre).<label style=\"display:flex;gap:8px;align-items:center\"><input type=\"checkbox\" data-rl"+(C.rl?" checked":"")+"> Usar só a regra do livro (1 a 3)</label>"}
-var C={f:{},name:"",race:0,a:[1,1,1,1,1],ne:0,arm:0,sk:{},rs:0};
+var C={f:{},name:"",race:0,a:[1,1,1,1,1],ne:5,arm:0,sk:{},rs:0};
 var saved=[],confirmDel=null;
 try{var r=localStorage.getItem(K);if(r)saved=JSON.parse(r)}catch(e){}
 function persist(){try{localStorage.setItem(K,JSON.stringify(saved))}catch(e){}}
@@ -129,7 +130,7 @@ function pts(){return 4+(C.ne>=20?1:0)+(C.ne>=35?1:0)-C.a.reduce(function(s,v){r
 function calc(){var x=R[C.race],V=C.a[4],A=C.a[1],P=C.a[3],n=C.ne;
 return{pv:17+V+x[1]+n*(1+V)+(n>=45?4+V:0),pe:4+P+x[2]+n*(1+P)+(n>=45?3+P:0),san:16+x[3]+n*2+(n>=45?6:0),post:10+Math.max(V,A)+C.arm+((C.f||{}).sub==="Tank"?2:0),lim:3+C.a[2]+(n>=30?1:0)+(n>=45?1:0)+(n>=55?1:0)}}
 function dyn(){var x=R[C.race],c=calc(),h="";
-h+='<div class="card race"'+rcs(x[0])+'>'+(IMGS[x[0]]?'<img class="art" src="'+IMGS[x[0]]+'" alt="">':'')+'<b>'+x[0]+'</b><div class="sub">PV '+sg(x[1])+' · PE '+sg(x[2])+' · SAN '+sg(x[3])+'</div><div class="sub">Passiva: '+x[6]+'</div></div>';
+h+='<div class="card race"'+rcs(x[0])+'>'+(IMGS[x[0]]?'<img class="art" src="'+IMGS[x[0]]+'" alt="">':'')+'<b>'+x[0]+'</b><div class="sub">PV '+sg(x[1])+' · PE '+sg(x[2])+' · SAN '+sg(x[3])+'</div><div class="sub">Passiva: '+x[6]+'</div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-nr'+(C.nr?"":" checked")+'> Somar +3 da raça na perícia escolhida (confirmar com o mestre)</label></div>';
 h+='<h2>Atributos <span class="sub">(restam '+pts()+' de '+(4+(C.ne>=20?1:0)+(C.ne>=35?1:0))+' pontos)</span></h2><div class="card">';
 for(var i=0;i<5;i++)h+='<div class="row"><span>'+AN[i]+' <span class="sub">'+AS[i]+'</span></span><span class="ctl"><button data-act="at" data-i="'+i+'" data-d="-1">−</button><b>'+C.a[i]+'</b><button data-act="at" data-i="'+i+'" data-d="1">+</button></span></div>';
 h+='<div class="sub" style="margin-top:6px">'+ruleTxt()+' O número é a quantidade de dados.</div></div>';
@@ -137,7 +138,7 @@ h+='<h2>Nível Espiritual e armadura</h2><div class="card"><div class="row"><spa
 for(var n=0;n<=60;n+=5)h+='<option value="'+n+'"'+(n===C.ne?" selected":"")+'>'+n+'%</option>';
 h+='</select></div><div class="row"><span>Bônus de armadura (postura)</span><input type="number" inputmode="numeric" data-f="arm" value="'+C.arm+'" style="width:90px"></div><div class="sub" style="margin-top:6px">Cada 1% de N.E. dá PV 1 + VIG, PE 1 + PRE e 2 de Sanidade. Armaduras do livro: Placa Pequena +1, Colete de aço +4, Placa Grande +6, Roupa Leve +3, Roupas Pesadas +8 (exige 3 FOR/VIG).</div></div>';
 h+='<h2>Resultado</h2><div class="res"><div><b style="color:var(--bad)">'+c.pv+'</b><span>Pontos de Vida</span></div><div><b style="color:var(--pe)">'+c.pe+'</b><span>Pontos de Esforço</span></div><div><b style="color:var(--san)">'+c.san+'</b><span>Sanidade</span></div><div><b>'+c.post+'</b><span>Postura</span></div></div>';
-h+='<div class="sub" style="margin-top:6px">PA 3/3 · Movimento até 9 m · Estresse máximo 5</div>';
+h+='<div class="sub" style="margin-top:6px">PA 3/3 · Movimento até 9 m · Estresse máximo 5</div>'+bdown();
 var used=Object.keys(C.sk).filter(function(k){return C.sk[k]}).length;
 h+='<h2>Perícias treinadas <span class="sub">('+used+' de '+c.lim+')</span></h2>'+(used>c.lim?'<div class="warn">Passou do limite de 3 + INT.</div>':'')+'<div class="card"><div class="sub" style="margin-bottom:6px">Bônus de raça (+3), escolha uma:</div><div class="chips">';
 for(var j=4;j<=5;j++)h+='<button data-act="rs" data-i="'+(j-4)+'" class="'+(C.rs===j-4?"on":"")+'">'+x[j]+'</button>';
@@ -220,7 +221,7 @@ document.getElementById("raca").addEventListener("change",function(){document.ge
 function sect(n){var i=DATA.paths.findIndex(function(b){return b[0]==="h"&&b[1]===n});if(i<0)return"";var o=[];for(var j=i+1;j<DATA.paths.length&&o.length<3&&DATA.paths[j][0]!=="h";j++)o.push(DATA.paths[j][1]);return o.join(" ")}
 function ftags(f){f=f||{};var t="",SB={DPS:"DPS (Damage Dealer)",Tank:"Tank","Anômalo":"Anômalo",Suporte:"Suporte"};
 ["caminho","classe","sub"].forEach(function(k){if(f[k])t+='<span class="tag">'+esc(FL[k])+": "+esc(f[k])+"</span> "});
-var x="";[["origem","Origem"],["trauma","Trauma"],["cond","Condições"]].forEach(function(p){if(f[p[0]])x+="<p><b>"+p[1]+":</b> "+esc(f[p[0]])+"</p>"});
+var x="";[["origem","Origem"],["trauma","Trauma"],["cond","Condições"],["pasv","Passiva espiritual"],["esp0","Habilidade Espiritual 1"],["esp1","Habilidade Espiritual 2"],["esp2","Habilidade Espiritual 3"],["espec","Especialização"],["itens","Itens"]].forEach(function(p){if(f[p[0]])x+="<p><b>"+p[1]+":</b> "+esc(f[p[0]])+"</p>"});
 var a=absl(f);if(a.length)x+="<p><b>Absorvidas:</b> "+a.map(esc).join("; ")+"</p>";
 if(f.caminho)x+="<p><b>"+esc(f.caminho)+":</b> "+esc(sect(f.caminho))+"</p>";
 if(f.sub)x+="<p><b>"+esc(f.sub)+":</b> "+esc(sect(SB[f.sub]))+"</p>";
@@ -237,9 +238,9 @@ function gate(){var lock=C.ne<15;["caminho","sub"].forEach(function(k){var e=doc
 function evo(){var ne=C.ne,f=C.f||{},h='<h2>Evolução por N.E. <span class="sub">('+ne+'%)</span></h2><div class="card">';
 MS.forEach(function(m){h+='<div class="row"><span>'+(ne>=m[0]?"✔":"🔒")+" "+m[0]+"% · "+m[1]+'</span></div><div class="sub">'+m[2]+"</div>"});
 h+='</div>';
-if(nEsp(ne)||ne>=40){h+='<div class="card">';for(var i=0;i<nEsp(ne);i++)h+='<label>Habilidade Espiritual '+(i+1)+'<input data-ff="esp'+i+'"></label>';if(ne>=40)h+='<label>Especialização<input data-ff="espec"></label>';h+='</div>'}
-document.getElementById("evo").innerHTML=h+cardCS(f,false);ffill()}
-var _sum2=sum;sum=function(c){var f=C.f||{},t="";[0,1,2].forEach(function(i){if(f["esp"+i])t+="\nHabilidade Espiritual "+(i+1)+": "+f["esp"+i]});if(f.espec)t+="\nEspecialização: "+f.espec;return _sum2(c)+t};
+if(ne>=5){h+='<div class="card"><label>Passiva Espiritual<textarea data-ff="pasv" rows="3" placeholder="Descreva a passiva espiritual"></textarea></label>';for(var i=0;i<nEsp(ne);i++)h+='<label>Habilidade Espiritual '+(i+1)+'<input data-ff="esp'+i+'"></label>';if(ne>=40)h+='<label>Especialização<input data-ff="espec"></label>';if(ne>=60)h+='<label>Escolha dos 60% (Amplificação Astral, KYOGEN, +2 atributo ou treino)<input data-ff="n60"></label>';h+='</div>'}
+document.getElementById("evo").innerHTML=h+cardCS(f,false)+raceBlock();ffill()}
+var _sum2=sum;sum=function(c){var f=C.f||{},t="";[0,1,2].forEach(function(i){if(f["esp"+i])t+="\nHabilidade Espiritual "+(i+1)+": "+f["esp"+i]});if(f.espec)t+="\nEspecialização: "+f.espec;if(f.pasv)t+="\nPassiva Espiritual: "+f.pasv;if(f.n60)t+="\nEscolha dos 60%: "+f.n60;if(f.itens)t+="\nItens: "+f.itens;return _sum2(c)+t};
 function reapply(old){var n=cf(P.c);["pv","pe","san"].forEach(function(k){var d=n[k]-P[k][1];P[k][1]=n[k];P[k][0]=Math.max(0,Math.min(n[k],P[k][0]+(d>0?d:0)))});P.post=Math.max(0,P.post+(n.post-old.post));var m=[];[["PV","pv"],["PE","pe"],["Sanidade","san"],["Postura","post"],["perícias","lim"]].forEach(function(x){var d=n[x[1]]-old[x[1]];if(d)m.push((d>0?"+":"")+d+" "+x[0])});if(m.length)P.log.push("Mudou: "+m.join(", "))}
 function evoJ(){var c=P.c,ne=c.ne,lim=cf(c).lim,used=Object.keys(c.sk).filter(function(k){return c.sk[k]}).length,av=4+nAtr(ne)-(c.a.reduce(function(s,v){return s+v},0)-5),cap=(c.rl?3:4)+nAtr(ne);
 var h='<details><summary>Evolução · N.E. '+ne+'%</summary><div class="card"><div class="rw"><button data-p="ne" data-d="-5">N.E. −5</button><button data-p="ne" data-d="5">N.E. +5</button></div><div class="sub" style="margin:8px 0">Ao mudar o N.E., os máximos de PV, PE e Sanidade e a postura são recalculados, e o que você ganhou entra no valor atual.</div>';
@@ -250,7 +251,7 @@ h+='</div><h3>Perícias treinadas ('+used+'/'+lim+')</h3><div class="chips">';
 SK.forEach(function(s){h+='<button data-p="sk" data-s="'+s+'" class="'+(c.sk[s]?"on":"")+'">'+s+'</button>'});
 h+='</div>';
 h+='<div class="sub">Treinada +5 · bônus de raça +3 em '+R[c.race][4+(c.rs||0)]+' (confirme se soma com o treino).</div>';if(ne>=15)h+='<h3>Caminho e subclasse</h3><label>Caminho<select data-pf="caminho">'+document.querySelector('[data-ff="caminho"]').innerHTML+'</select></label><label>Subclasse<select data-pf="sub">'+document.querySelector('[data-ff="sub"]').innerHTML+'</select></label>';
-if(nEsp(ne)||ne>=40){h+='<h3>Habilidades espirituais</h3>';for(var i=0;i<nEsp(ne);i++)h+='<label>Habilidade Espiritual '+(i+1)+'<input data-pf="esp'+i+'"></label>';if(ne>=40)h+='<label>Especialização<input data-pf="espec"></label>'}
+if(ne>=5)h+='<h3>Passiva espiritual</h3><label><textarea data-pf="pasv" rows="3"></textarea></label>';if(nEsp(ne)||ne>=40){h+='<h3>Habilidades espirituais</h3>';for(var i=0;i<nEsp(ne);i++)h+='<label>Habilidade Espiritual '+(i+1)+'<input data-pf="esp'+i+'"></label>';if(ne>=40)h+='<label>Especialização<input data-pf="espec"></label>'}
 h+='</div></details>'+habJ()+'<details><summary>Condições ('+P.conds.length+')</summary><div class="card"><div class="chips">';
 EX.cond.forEach(function(x){h+='<button data-p="cond" data-s="'+esc(x[0])+'" class="'+(P.conds.indexOf(x[0])>=0?"on":"")+'">'+esc(x[0])+'</button>'});
 return h+'</div>'+EX.cond.filter(function(x){return P.conds.indexOf(x[0])>=0}).map(function(x){return "<p><b>"+esc(x[0])+":</b> "+esc(x[1])+"</p>"}).join("")+'</div></details>'}
@@ -304,7 +305,7 @@ function pushRoll(t,d){P.last={t:t,d:d};P.rolls=(P.rolls||[]).concat([t+" · "+d
 function applyBuff(n){var k=String(n).replace(/^\d+ · /,""),B=BUFF[k];if(!B)return;P.buffs=P.buffs||[];P.buffs.push({n:k});if(B.post)P.post+=B.post;P.log.push("Efeito ativo: "+k+" ("+B.t+")")}
 function rollSkill(s,ai){var c=P.c,u=uiS(),tr=!!c.sk[s],pen=(ai===2&&P.st>=3)?1:0,n=Math.max(0,c.a[ai]+bmap("dice",s)-pen),dis=P.st>=4&&(s==="Percepção"||s==="Intuição"||s==="Investigação");
 var go=function(){var r,v;if(n<=0){r=rd(2,20);v=Math.min.apply(null,r)}else{r=rd(n,20);v=u.mode==="sum"?sumA(r):Math.max.apply(null,r)}return {r:r,v:v}};
-var a=go(),b=dis?go():null,k=(b&&b.v<a.v)?b:a,bonus=(tr?5:0)+bmap("sk",s)+(+u.mod||0);
+var a=go(),b=dis?go():null,k=(b&&b.v<a.v)?b:a,bonus=(tr?5:0)+bmap("sk",s)+((R[c.race][4+(c.rs||0)]===s&&!c.nr)?3:0)+(+u.mod||0);
 pushRoll(s+" "+(k.v+bonus),AS[ai]+" "+n+"d20 ["+k.r.join(", ")+"] "+(u.mode==="sum"&&n>0?"soma ":"melhor ")+k.v+" + "+bonus+(tr?" (treinada +5)":" (sem treino)")+(dis?" · desvantagem por estresse":"")+(pen?" · −1 dado de INT por estresse":""))}
 function rollAtk(s){var c=P.c,u=uiS(),f=c.f||{},dps=f.sub==="DPS",rg=s==="Pontaria",nd=1+(dps?1:0)+(rg&&u.mirar?1:0),r=rd(nd,12),tr=!!c.sk[s],bonus=(tr?5:0)+bsum("atk")+bsum("dmg")+(dps?2:0)+(+u.mod||0);
 pushRoll((rg?"Ataque à distância ":"Ataque corpo a corpo ")+(sumA(r)+bonus),nd+"d12 ["+r.join(", ")+"] + "+bonus+" ("+s+(tr?" treinada +5":" sem treino")+(dps?"; DPS +1d12 e +2":"")+(rg&&u.mirar?"; mirar +1d12":"")+((bsum("atk")+bsum("dmg"))?"; efeitos ativos +"+(bsum("atk")+bsum("dmg")):"")+")")}
@@ -339,18 +340,22 @@ sents(t).forEach(function(s){var d=s.match(DR),heal=/recuper|\bcura\b|curar|rege
 if(/\bdano\b/i.test(s)&&/\d/.test(s))o.dano.push(s);if(heal&&/PV|vida|\d/.test(s))o.cura.push(s)});return o}
 function parseR(n){var bl=DATA.races[n]||[],mode=0,pas=null,hab=[],cur=null;bl.forEach(function(b){if(b[0]==="h"){var u=b[1].trim().toUpperCase();if(/^PASSIVA/.test(u)){pas={n:b[1].replace(/^PASSIVA\s*\/\s*/i,""),t:""};cur=pas;mode=1;return}if(u==="HABILIDADES RACIAIS"){mode=2;cur=null;return}if(mode===2){cur={n:b[1],t:""};hab.push(cur)}}else if(b[0]==="p"&&cur)cur.t+=(cur.t?" ":"")+b[1]});
 return {pas:pas&&mk(pas.n,pas.t),hab:hab.map(function(x){return mk(x.n,x.t)})}}
-function habCard(o,lock){var h='<div class="card"><b>'+esc(o.n)+'</b>';if(lock)return h+' <span class="tag">🔒 libera com 5% de N.E.</span></div>';
+function habCard(o,lock,ro){var h='<div class="card"><b>'+esc(o.n)+'</b>';if(lock)return h+' <span class="tag">🔒 libera com 5% de N.E.</span></div>';
 var tg="";if(o.pe)tg+='<span class="tag">'+o.pe+(o.pe2?" a "+o.pe2:"")+" PE</span>";if(o.pa)tg+='<span class="tag">'+o.pa+" PA</span>";if(o.dano.length)tg+='<span class="tag">Dano</span>';if(o.cura.length)tg+='<span class="tag">Cura</span>';if(!o.pe&&!o.pa)tg+='<span class="tag">sem custo informado</span>';
 h+=" "+tg+"<p>"+esc(o.t)+"</p>";if(o.dano.length)h+="<div><b>Dano:</b> "+o.dano.map(esc).join(" ")+"</div>";if(o.cura.length)h+="<div><b>Cura:</b> "+o.cura.map(esc).join(" ")+"</div>";
 var bt="";if(o.pe||o.pa)bt+='<button data-p="usar" data-n="'+esc(o.n)+'" data-c="'+o.pe+'" data-a="'+o.pa+'">Usar'+(o.pe?" −"+o.pe+" PE":"")+(o.pa?" −"+o.pa+" PA":"")+"</button> ";
 o.dice.forEach(function(d){bt+='<button data-p="rr" data-n="'+esc(o.n)+'" data-d="'+d[0]+'" data-k="'+d[1]+'">Rolar '+d[0]+" ("+d[1]+")</button> "});
-return h+(bt?'<div class="rw" style="margin-top:8px">'+bt+"</div>":"")+"</div>"}
+return h+(bt&&!ro?'<div class="rw" style="margin-top:8px">'+bt+"</div>":"")+"</div>"}
 function habR(rn){var r=parseR(rn),ne=P.c.ne,h="<h2>Habilidades de "+esc(rn)+"</h2>";if(r.pas)h+='<div class="sub">Passiva</div>'+habCard(r.pas,ne<5);
 return h+'<div class="sub" style="margin-top:8px">Habilidades raciais</div>'+r.hab.map(function(o){return habCard(o,false)}).join("")}
 document.addEventListener("click",function(e){var q=e.target.closest("[data-p]");if(!q||!P||!P.c)return;var a=q.dataset.p;
 if(a==="usar"){var c=+q.dataset.c||0,pa=+q.dataset.a||0;if(P.pe[0]<c)P.log.push("PE insuficiente para "+q.dataset.n);else if(P.pa<pa)P.log.push("PA insuficiente para "+q.dataset.n);else{P.pe[0]-=c;P.pa-=pa;P.log.push("Usou "+q.dataset.n+(c?": −"+c+" PE":"")+(pa?" −"+pa+" PA":"")+" → PE "+P.pe[0]+"/"+P.pe[1]+" · PA "+P.pa)}}
 else if(a==="rr"){var m=/^(\d+)d(\d+)(?:\+(\d+))?$/i.exec(q.dataset.d);if(!m)return;var n=+m[1],f=+m[2],pl=+m[3]||0,r=rd(n,f);pushRoll(q.dataset.n+" · "+q.dataset.d+" ("+q.dataset.k+") "+(sumA(r)+pl),"["+r.join(", ")+"]"+(pl?" + "+pl:""))}
 else return;psave();play()});
+
+
+function raceBlock(){var n=R[C.race][0],r=parseR(n);return '<h2>Habilidades de '+esc(n)+'</h2>'+(r.pas?'<div class="sub">Passiva da raça</div>'+habCard(r.pas,C.ne<5,true):"")+'<div class="sub" style="margin-top:8px">Habilidades raciais</div>'+r.hab.map(function(o){return habCard(o,false,true)}).join("")}
+document.addEventListener("change",function(e){var t=e.target;if(t.hasAttribute&&t.hasAttribute("data-nr")){C.nr=t.checked?0:1;dyn()}});
 
 dyn();
 </script>
