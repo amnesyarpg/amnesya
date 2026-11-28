@@ -69,6 +69,7 @@ nav button{text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-fam
 .bar i{background:var(--c,var(--ac))}
 summary{font-weight:700}
 .rr{border-radius:6px;border-color:var(--ac)}
+#uni input,#uni textarea{width:100%;margin-top:3px;padding:10px;font-size:16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:inherit}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ summary{font-weight:700}
 <label>Condições<input data-ff="cond"></label><label>Itens e equipamentos<textarea data-ff="itens" rows="3"></textarea></label>
 <div id="absb" hidden><label>Habilidades absorvidas (Devorar e Evoluir, até 5, com aprovação do mestre)</label><input data-ff="abs0" placeholder="1."><input data-ff="abs1" placeholder="2."><input data-ff="abs2" placeholder="3."><input data-ff="abs3" placeholder="4."><input data-ff="abs4" placeholder="5."></div>
 </div></div>
-<div id="dyn"></div><div id="evo"></div>
+<div id="uni"></div><div id="dyn"></div><div id="evo"></div>
 
 <h2>Fichas salvas neste aparelho</h2>
 <div id="saved"></div>
@@ -190,7 +191,7 @@ h+=(typeof rollCard==="function"?rollCard()+buffCard():"");h+='<div class="card"
 for(var j=0;j<=5;j++)h+='<button data-p="st" data-i="'+j+'" class="'+(j===P.st?"on":"")+'">'+j+'</button>';
 h+='</div><div>'+ST[P.st]+'</div></div>'+(P.san[0]<=0?'<div class="card warn">Sanidade 0: se perdeu alguém especial, entra em Fúria. PV também valem como PE e você fica imune a condições leves.</div>':'')+'<button data-p="rest" style="width:100%">Restaurar PV, PE e Sanidade</button>';
 if(P.log.length)h+='<ul class="log">'+P.log.slice(-8).reverse().map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>";
-h+=(typeof evoJ==="function"?evoJ():"");h+=habR(rn);h+='<h2>Texto do livro · '+rn+'</h2><div class="card race"'+rcs(rn)+'>'+rtextJ(rn,P.c.ne)+'</div>';
+h+=(typeof evoJ==="function"?evoJ():"");h+=uniJ();h+=habR(rn);h+='<h2>Texto do livro · '+rn+'</h2><div class="card race"'+rcs(rn)+'>'+rtextJ(rn,P.c.ne)+'</div>';
 el.innerHTML=h}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){tab(t.dataset.tab);return}
 if(e.target.closest('[data-act="play"]')){startPlay();return}
@@ -215,7 +216,7 @@ var FL={idade:"Idade",altura:"Altura",familia:"Família",faccao:"Facção",orige
 function absl(f){return [0,1,2,3,4].map(function(i){return f["abs"+i]}).filter(Boolean)}
 var _sum=sum;sum=function(c){var f=C.f||{},t="";FF.slice(0,12).forEach(function(k){if(f[k])t+="\n"+FL[k]+": "+f[k]});var a=absl(f);if(a.length)t+="\nHabilidades absorvidas: "+a.join("; ");return _sum(c)+t};
 function ffill(){C.f=C.f||{};document.querySelectorAll("[data-ff]").forEach(function(e){e.value=C.f[e.dataset.ff]||""});document.getElementById("absb").hidden=R[C.race][0]!=="Slimes"}
-var _fill=fill;fill=function(){C.f=C.f||{};_fill();ffill()};
+var _fill=fill;fill=function(){C.f=C.f||{};_fill();ffill();renderUni()};
 document.addEventListener("input",function(e){var k=e.target.dataset.ff;if(!k)return;C.f=C.f||{};C.f[k]=e.target.value;if(k==="sub")dyn();else{var s=document.getElementById("sum");if(s)s.value=sum(calc())}});
 document.getElementById("raca").addEventListener("change",function(){document.getElementById("absb").hidden=R[C.race][0]!=="Slimes"});
 function sect(n){var i=DATA.paths.findIndex(function(b){return b[0]==="h"&&b[1]===n});if(i<0)return"";var o=[];for(var j=i+1;j<DATA.paths.length&&o.length<3&&DATA.paths[j][0]!=="h";j++)o.push(DATA.paths[j][1]);return o.join(" ")}
@@ -240,7 +241,7 @@ MS.forEach(function(m){h+='<div class="row"><span>'+(ne>=m[0]?"✔":"🔒")+" "+
 h+='</div>';
 if(ne>=5){h+='<div class="card"><label>Passiva Espiritual<textarea data-ff="pasv" rows="3" placeholder="Descreva a passiva espiritual"></textarea></label>';for(var i=0;i<nEsp(ne);i++)h+='<label>Habilidade Espiritual '+(i+1)+'<input data-ff="esp'+i+'"></label>';if(ne>=40)h+='<label>Especialização<input data-ff="espec"></label>';if(ne>=60)h+='<label>Escolha dos 60% (Amplificação Astral, KYOGEN, +2 atributo ou treino)<input data-ff="n60"></label>';h+='</div>'}
 document.getElementById("evo").innerHTML=h+cardCS(f,false)+raceBlock();ffill()}
-var _sum2=sum;sum=function(c){var f=C.f||{},t="";[0,1,2].forEach(function(i){if(f["esp"+i])t+="\nHabilidade Espiritual "+(i+1)+": "+f["esp"+i]});if(f.espec)t+="\nEspecialização: "+f.espec;if(f.pasv)t+="\nPassiva Espiritual: "+f.pasv;if(f.n60)t+="\nEscolha dos 60%: "+f.n60;if(f.itens)t+="\nItens: "+f.itens;return _sum2(c)+t};
+var _sum2=sum;sum=function(c){var f=C.f||{},t="";[0,1,2].forEach(function(i){if(f["esp"+i])t+="\nHabilidade Espiritual "+(i+1)+": "+f["esp"+i]});if(f.espec)t+="\nEspecialização: "+f.espec;if(f.pasv)t+="\nPassiva Espiritual: "+f.pasv;if(f.n60)t+="\nEscolha dos 60%: "+f.n60;if(f.itens)t+="\nItens: "+f.itens;(f.uni||[]).forEach(function(u){if(u.n)t+="\nHabilidade Única: "+u.n+(u.pe?" ("+u.pe+" PE)":"")+(u.t?" – "+u.t:"")});return _sum2(c)+t};
 function reapply(old){var n=cf(P.c);["pv","pe","san"].forEach(function(k){var d=n[k]-P[k][1];P[k][1]=n[k];P[k][0]=Math.max(0,Math.min(n[k],P[k][0]+(d>0?d:0)))});P.post=Math.max(0,P.post+(n.post-old.post));var m=[];[["PV","pv"],["PE","pe"],["Sanidade","san"],["Postura","post"],["perícias","lim"]].forEach(function(x){var d=n[x[1]]-old[x[1]];if(d)m.push((d>0?"+":"")+d+" "+x[0])});if(m.length)P.log.push("Mudou: "+m.join(", "))}
 function evoJ(){var c=P.c,ne=c.ne,lim=cf(c).lim,used=Object.keys(c.sk).filter(function(k){return c.sk[k]}).length,av=4+nAtr(ne)-(c.a.reduce(function(s,v){return s+v},0)-5),cap=(c.rl?3:4)+nAtr(ne);
 var h='<details><summary>Evolução · N.E. '+ne+'%</summary><div class="card"><div class="rw"><button data-p="ne" data-d="-5">N.E. −5</button><button data-p="ne" data-d="5">N.E. +5</button></div><div class="sub" style="margin:8px 0">Ao mudar o N.E., os máximos de PV, PE e Sanidade e a postura são recalculados, e o que você ganhou entra no valor atual.</div>';
@@ -356,6 +357,16 @@ else return;psave();play()});
 
 function raceBlock(){var n=R[C.race][0],r=parseR(n);return '<h2>Habilidades de '+esc(n)+'</h2>'+(r.pas?'<div class="sub">Passiva da raça</div>'+habCard(r.pas,C.ne<5,true):"")+'<div class="sub" style="margin-top:8px">Habilidades raciais</div>'+r.hab.map(function(o){return habCard(o,false,true)}).join("")}
 document.addEventListener("change",function(e){var t=e.target;if(t.hasAttribute&&t.hasAttribute("data-nr")){C.nr=t.checked?0:1;dyn()}});
+
+
+function renderUni(){C.f=C.f||{};var L=C.f.uni=C.f.uni||[],h='<h2>Habilidades únicas</h2><div class="sub">Habilidades que só o personagem tem. Escreva o que ela faz, o custo e o dado. Na aba Jogar ela ganha botões de usar e rolar.</div>';
+L.forEach(function(u,i){h+='<div class="card"><label>Nome<input data-un="'+i+':n" value="'+esc(u.n||"")+'"></label><label>O que faz<textarea data-un="'+i+':t" rows="3">'+esc(u.t||"")+'</textarea></label><div class="gr"><label>Custo de PE<input type="number" inputmode="numeric" data-un="'+i+':pe" value="'+esc(u.pe||"")+'"></label><label>Custo de PA<input type="number" inputmode="numeric" data-un="'+i+':pa" value="'+esc(u.pa||"")+'"></label></div><label>Dado (opcional, ex.: 2d6+1)<input data-un="'+i+':d" value="'+esc(u.d||"")+'"></label><button data-uni="del" data-i="'+i+'" style="margin-top:10px">Remover</button></div>'});
+document.getElementById("uni").innerHTML=h+'<button class="p" data-uni="add" style="width:100%">+ Adicionar habilidade única</button>'}
+function uniO(u){var o=mk(u.n||"Habilidade única",u.t||"");if(+u.pe)o.pe=+u.pe;if(+u.pa)o.pa=+u.pa;var m=/^\s*(\d+)d(\d+)(?:\s*\+\s*(\d+))?\s*$/i.exec(u.d||"");if(m)o.dice.unshift([m[1]+"d"+m[2]+(m[3]?"+"+m[3]:""),"dado"]);return o}
+function uniJ(){var L=((P.c.f||{}).uni||[]).filter(function(u){return u.n||u.t});if(!L.length)return "";return '<h2>Habilidades únicas</h2>'+L.map(function(u){return habCard(uniO(u),false)}).join("")}
+document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.un;if(!k)return;var p=k.split(":"),i=+p[0];C.f=C.f||{};C.f.uni=C.f.uni||[];C.f.uni[i]=C.f.uni[i]||{};C.f.uni[i][p[1]]=e.target.value;var s=document.getElementById("sum");if(s)s.value=sum(calc())});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-uni]");if(!b)return;C.f=C.f||{};C.f.uni=C.f.uni||[];if(b.dataset.uni==="add")C.f.uni.push({n:"",t:"",pe:"",pa:"",d:""});else C.f.uni.splice(+b.dataset.i,1);renderUni();var s=document.getElementById("sum");if(s)s.value=sum(calc())});
+renderUni();
 
 dyn();
 </script>
