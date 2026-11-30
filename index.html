@@ -70,12 +70,33 @@ nav button{text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-fam
 summary{font-weight:700}
 .rr{border-radius:6px;border-color:var(--ac)}
 #uni input,#uni textarea{width:100%;margin-top:3px;padding:10px;font-size:16px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:inherit}
+
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--bd);margin:10px 0}
+#mbtn{font-size:22px;width:46px;padding:4px 0}
+#ttl{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;font-family:"DejaVu Serif",Georgia,serif}
+#menu{position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:210px;box-shadow:0 8px 24px #000a}
+#menu[hidden]{display:none}#menu button{text-align:left;font-size:15px}#menu button.on{border-color:var(--ac)}
+details.card>summary{cursor:pointer;font-weight:400}
+details.card[open]>summary{margin-bottom:6px}
+.intro p{line-height:1.55}
+textarea{font-family:inherit}
 </style>
 </head>
 <body>
 <header class="hero"><div class="kick">Livro de Regras · Fichas</div><h1>AMNESYA</h1><div class="sub">Criar · Jogar · Consultar</div></header>
-<nav><button data-tab="criar">Criar</button><button data-tab="jogar">Jogar</button><button data-tab="livro">Livro</button></nav>
-<section id="t-criar">
+<div class="bar"><button id="mbtn" aria-label="Menu">⋮</button><span id="ttl">Início</span><div id="menu" hidden><button data-tab="inicio">Início</button><button data-tab="personagens">Personagens</button><button data-tab="criar">Criar</button><button data-tab="jogar">Jogar</button><button data-tab="livro">Livro</button><button data-tab="salas">Salas</button></div></div>
+<section id="t-inicio" class="intro"><h2>O mundo de AMNESYA</h2>
+<div class="card"><p>Houve um tempo em que a superfície era um único mundo. A humanidade juntou ciência, tecnologia e magia até descobrir <b>BELYON</b>, uma matriz de energia, consciência e matéria que sustentava a própria realidade.</p>
+<p>Quando a federação principal tentou usar esse poder como arma, BELYON se desfez. Essa Desconstrução partiu a superfície em incontáveis <b>domos</b>, cada um com suas leis, sociedades e criaturas. A magia virou abundante, animais foram corrompidos, entidades surgiram e portas para mundos paralelos se abriram.</p>
+<p>Do que sobrou nasceu <b>KOOB</b>, uma parte intacta do poder de BELYON que liga as federações e tenta manter alguma ordem. Para enfrentar o paranormal, elas criaram os <b>Evoluídos</b>: soldados modificados com magia e tecnologia, que protegem quem vive entre os domos.</p>
+<p>Entre domos, relíquias e ameaças, cada um luta para sobreviver, ora aliado, ora rival. E a <b>Singularidade</b> de cada ser mostra o tamanho do seu poder e do estrago que ele pode causar.</p></div>
+<h2>O que você faz aqui</h2>
+<div class="card"><ul><li><b>Personagens:</b> suas fichas salvas.</li><li><b>Criar:</b> monte um personagem seguindo o livro.</li><li><b>Jogar:</b> controle PV, PE, Sanidade, postura e habilidades na mesa.</li><li><b>Livro:</b> raças, caminhos e regras para consulta.</li><li><b>Salas:</b> mande sua ficha ao mestre, ou, como mestre, veja o resumo dos jogadores.</li></ul>
+<div class="rw" style="margin-top:8px"><button data-tab="criar">Criar personagem</button><button data-tab="personagens">Meus personagens</button></div></div>
+<div class="sub">Ferramenta feita por jogadores para a mesa. Em caso de dúvida, vale o Livro de Regras.</div></section>
+<section id="t-personagens" hidden><h2>Meus personagens</h2><div id="saved"></div><button data-tab="criar" style="width:100%">Novo personagem</button></section>
+<section id="t-salas" hidden><div id="salas"></div></section>
+<section id="t-criar" hidden>
 
 
 <h2>Personagem</h2>
@@ -99,8 +120,6 @@ summary{font-weight:700}
 </div></div>
 <div id="uni"></div><div id="dyn"></div><div id="evo"></div>
 
-<h2>Fichas salvas neste aparelho</h2>
-<div id="saved"></div>
 
 <h2>A confirmar com o mestre</h2>
 <div class="card sub"><ul>
@@ -150,9 +169,11 @@ h+='<h2>Resumo</h2><textarea readonly id="sum">'+sum(c)+'</textarea><div style="
 document.getElementById("dyn").innerHTML=h}
 function sum(c){var x=R[C.race];var t=Object.keys(C.sk).filter(function(k){return C.sk[k]});
 return (C.name||"Sem nome")+" — "+x[0]+"\nN.E. "+C.ne+"%\n"+AS.map(function(s,i){return s+" "+C.a[i]}).join(" · ")+"\nPV "+c.pv+" · PE "+c.pe+" · SAN "+c.san+" · Postura "+c.post+"\nPassiva: "+x[6]+"\nPerícia de raça: +3 "+x[4+C.rs]+"\nTreinadas (+5): "+(t.join(", ")||"nenhuma")}
-function list(){var h="";if(!saved.length)h='<div class="card sub">Nenhuma ficha salva ainda.</div>';
-saved.forEach(function(f,i){h+='<div class="card row"><span><b>'+(f.name||"Sem nome")+'</b><br><span class="sub">'+R[f.race][0]+' · N.E. '+f.ne+'%</span></span><span class="ctl"><button data-act="open" data-i="'+i+'">Abrir</button><button data-act="del" data-i="'+i+'">'+(confirmDel===i?"Confirmar":"Excluir")+'</button></span></div>'});
-document.getElementById("saved").innerHTML=h}
+var sendIdx=-1;
+function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function list(){var h="";if(!saved.length)h='<div class="card sub">Nenhum personagem salvo ainda. Monte um na aba Criar e toque em Salvar.</div>';
+saved.forEach(function(f,i){h+='<div class="card"><b>'+E(f.name||"Sem nome")+'</b><br><span class="sub">'+E(R[f.race][0])+' · N.E. '+f.ne+'%</span><div class="rw" style="margin-top:8px"><button data-act="plays" data-i="'+i+'">Jogar</button><button data-act="open" data-i="'+i+'">Editar</button><button data-act="send" data-i="'+i+'">Enviar ao mestre</button><button data-act="del" data-i="'+i+'">'+(confirmDel===i?"Confirmar":"Excluir")+'</button></div></div>'});
+var el=document.getElementById("saved");if(el)el.innerHTML=h}
 function fill(){document.getElementById("nome").value=C.name;document.getElementById("raca").value=C.race}
 var sel=document.getElementById("raca");sel.innerHTML=R.map(function(x,i){return '<option value="'+i+'">'+x[0]+'</option>'}).join("");
 sel.addEventListener("change",function(){C.race=+sel.value;C.rs=0;dyn()});
@@ -163,7 +184,9 @@ if(a==="at"){var v=C.a[i]+ +b.dataset.d;if(v>=(C.rl?1:0)&&v<=(C.rl?3:4)+(C.ne>=2
 else if(a==="rs"){C.rs=i;dyn()}
 else if(a==="sk"){C.sk[b.dataset.s]=!C.sk[b.dataset.s];dyn()}
 else if(a==="save"){var cp=JSON.parse(JSON.stringify(C)),k=saved.findIndex(function(f){return f.name===cp.name&&f.name});if(k>=0)saved[k]=cp;else saved.push(cp);persist();list()}
-else if(a==="open"){C=JSON.parse(JSON.stringify(saved[i]));fill();dyn();window.scrollTo(0,0)}
+else if(a==="open"){C=JSON.parse(JSON.stringify(saved[i]));fill();dyn();tab("criar")}
+else if(a==="plays"){C=JSON.parse(JSON.stringify(saved[i]));fill();dyn();startPlay()}
+else if(a==="send"){sendIdx=i;tab("salas")}
 else if(a==="del"){if(confirmDel===i){saved.splice(i,1);confirmDel=null;persist()}else confirmDel=i;list()}});
 dyn();list();
 </script>
@@ -173,7 +196,8 @@ var PK="amnesya-jogo-v1",P=null;
 try{var pr=localStorage.getItem(PK);if(pr)P=JSON.parse(pr)}catch(e){}
 function psave(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function tab(n){["criar","jogar","livro"].forEach(function(t){document.getElementById("t-"+t).hidden=(t!==n);document.querySelector('[data-tab="'+t+'"]').className=(t===n?"on":"")});if(n==="jogar")play();window.scrollTo(0,0)}
+var TABS=["inicio","personagens","criar","jogar","livro","salas"],TT={inicio:"Início",personagens:"Personagens",criar:"Criar",jogar:"Jogar",livro:"Livro",salas:"Salas"};
+function tab(n){TABS.forEach(function(t){document.getElementById("t-"+t).hidden=(t!==n);var b=document.querySelector('#menu [data-tab="'+t+'"]');if(b)b.className=(t===n?"on":"")});document.getElementById("ttl").textContent=TT[n];document.getElementById("menu").hidden=true;if(n==="jogar")play();if(n==="personagens")list();if(n==="salas")salas();window.scrollTo(0,0)}
 function startPlay(){var c=calc();P={c:JSON.parse(JSON.stringify(C)),conds:[],f:JSON.parse(JSON.stringify(C.f||{})),name:C.name,race:C.race,pv:[c.pv,c.pv],pe:[c.pe,c.pe],san:[c.san,c.san],pa:3,post:c.post,st:0,log:[],amt:{pv:1,pe:1,san:1}};psave();tab("jogar")}
 var NM={pv:"Pontos de Vida",pe:"Pontos de Esforço",san:"Sanidade"},CL={pv:"var(--bad)",pe:"var(--pe)",san:"var(--san)"};
 var ST=["Sem estresse.","+1: ação inesperada, como atacar ou fugir em vez de pensar melhor.","+2: apreensivo. Escolhas de ataque e habilidades são decididas em 1d2 (1 sim, 2 não).","+3: perde 1 dado de INT.","+4: ações de perceber, sentir ou ver ficam em desvantagem.","+5: perde o controle e não diferencia aliados de inimigos."];
@@ -192,7 +216,7 @@ for(var j=0;j<=5;j++)h+='<button data-p="st" data-i="'+j+'" class="'+(j===P.st?"
 h+='</div><div>'+ST[P.st]+'</div></div>'+(P.san[0]<=0?'<div class="card warn">Sanidade 0: se perdeu alguém especial, entra em Fúria. PV também valem como PE e você fica imune a condições leves.</div>':'')+'<button data-p="rest" style="width:100%">Restaurar PV, PE e Sanidade</button>';
 if(P.log.length)h+='<ul class="log">'+P.log.slice(-8).reverse().map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>";
 h+=(typeof evoJ==="function"?evoJ():"");h+=uniJ();h+=habR(rn);h+='<h2>Texto do livro · '+rn+'</h2><div class="card race"'+rcs(rn)+'>'+rtextJ(rn,P.c.ne)+'</div>';
-el.innerHTML=h}
+var op=[].map.call(el.querySelectorAll("details"),function(d){return d.open});el.innerHTML=h;[].forEach.call(el.querySelectorAll("details"),function(d,k){if(op[k])d.open=true})}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){tab(t.dataset.tab);return}
 if(e.target.closest('[data-act="play"]')){startPlay();return}
 var q=e.target.closest("[data-p]");if(!q||!P)return;var a=q.dataset.p,k=q.dataset.k;
@@ -209,7 +233,7 @@ var lr=document.getElementById("lr");lr.innerHTML=DATA.order.map(function(n){ret
 function lshow(){var le=document.getElementById("lraca");le.innerHTML=rtext(lr.value);le.className="card race";le.style.setProperty("--rc",RC[lr.value]||"")}
 lr.addEventListener("change",lshow);lshow();
 document.getElementById("lpaths").innerHTML=DATA.paths.map(function(b){return b[0]==="h"?"<h3>"+esc(b[1])+"</h3>":"<p>"+esc(b[1])+"</p>"}).join("");
-tab("criar");
+tab("inicio");
 
 var FF=["idade","altura","familia","faccao","origem","caminho","classe","sub","sing","trauma","dinheiro","cond","abs0","abs1","abs2","abs3","abs4"];
 var FL={idade:"Idade",altura:"Altura",familia:"Família",faccao:"Facção",origem:"Origem",caminho:"Caminho",classe:"Classe",sub:"Subclasse",sing:"Singularidade",trauma:"Trauma",dinheiro:"Dinheiro",cond:"Condições"};
@@ -286,7 +310,7 @@ var SUB={"DPS":"Proficiência com armas corpo a corpo e de longo alcance: +1 dad
 var FC=[["Ataque volátil",3,"+2 no teste de ataque."],["Aprimorar músculos",3,"+2 em postura."],["Galopar",3,"Anula dificuldades de terreno e dá +5 de deslocamento."]];
 function useBtn(n,c){return c>0?'<button data-p="use" data-n="'+esc(n)+'" data-c="'+c+'">Usar −'+c+' PE</button>':""}
 function cardCS(f,j){f=f||{};var h="",c=CAM[f.caminho];
-if(c)h+='<div class="card"><b>'+esc(f.caminho)+'</b> <span class="tag">'+c[0]+'</span><p>'+esc(c[2])+'</p><div class="sub">'+(c[1]?"Custo: "+c[1]+" PE":"Passiva, sem custo")+(c[3]&&c[3]!=="passiva"?" · Duração: "+esc(c[3]):"")+'</div>'+(c[4]?'<div class="sub">Bônus: '+esc(c[4])+'</div>':"")+(c[5]?'<div class="warn">Risco: '+esc(c[5])+'</div>':"")+(j?useBtn(f.caminho,c[1]):"")+'</div>';
+if(c)h+='<details class="card"><summary><b>'+esc(f.caminho)+'</b> <span class="tag">'+c[0]+'</span>'+(c[1]?' <span class="tag">'+c[1]+' PE</span>':'')+'</summary><p>'+esc(c[2])+'</p><div class="sub">'+(c[1]?"Custo: "+c[1]+" PE":"Passiva, sem custo")+(c[3]&&c[3]!=="passiva"?" · Duração: "+esc(c[3]):"")+'</div>'+(c[4]?'<div class="sub">Bônus: '+esc(c[4])+'</div>':"")+(c[5]?'<div class="warn">Risco: '+esc(c[5])+'</div>':"")+(j?useBtn(f.caminho,c[1]):"")+'</details>';
 if(SUB[f.sub])h+='<div class="card"><b>Subclasse '+esc(f.sub)+'</b><p>'+esc(SUB[f.sub])+'</p></div>';
 return h}
 function habJ(){var f=P.c.f||{};
@@ -343,10 +367,10 @@ function parseR(n){var bl=DATA.races[n]||[],mode=0,pas=null,hab=[],cur=null;bl.f
 return {pas:pas&&mk(pas.n,pas.t),hab:hab.map(function(x){return mk(x.n,x.t)})}}
 function habCard(o,lock,ro){var h='<div class="card"><b>'+esc(o.n)+'</b>';if(lock)return h+' <span class="tag">🔒 libera com 5% de N.E.</span></div>';
 var tg="";if(o.pe)tg+='<span class="tag">'+o.pe+(o.pe2?" a "+o.pe2:"")+" PE</span>";if(o.pa)tg+='<span class="tag">'+o.pa+" PA</span>";if(o.dano.length)tg+='<span class="tag">Dano</span>';if(o.cura.length)tg+='<span class="tag">Cura</span>';if(!o.pe&&!o.pa)tg+='<span class="tag">sem custo informado</span>';
-h+=" "+tg+"<p>"+esc(o.t)+"</p>";if(o.dano.length)h+="<div><b>Dano:</b> "+o.dano.map(esc).join(" ")+"</div>";if(o.cura.length)h+="<div><b>Cura:</b> "+o.cura.map(esc).join(" ")+"</div>";
+h='<details class="card"><summary><b>'+esc(o.n)+"</b> "+tg+"</summary><p>"+esc(o.t)+"</p>";if(o.dano.length)h+="<div><b>Dano:</b> "+o.dano.map(esc).join(" ")+"</div>";if(o.cura.length)h+="<div><b>Cura:</b> "+o.cura.map(esc).join(" ")+"</div>";
 var bt="";if(o.pe||o.pa)bt+='<button data-p="usar" data-n="'+esc(o.n)+'" data-c="'+o.pe+'" data-a="'+o.pa+'">Usar'+(o.pe?" −"+o.pe+" PE":"")+(o.pa?" −"+o.pa+" PA":"")+"</button> ";
 o.dice.forEach(function(d){bt+='<button data-p="rr" data-n="'+esc(o.n)+'" data-d="'+d[0]+'" data-k="'+d[1]+'">Rolar '+d[0]+" ("+d[1]+")</button> "});
-return h+(bt&&!ro?'<div class="rw" style="margin-top:8px">'+bt+"</div>":"")+"</div>"}
+return h+(bt&&!ro?'<div class="rw" style="margin-top:8px">'+bt+"</div>":"")+"</details>"}
 function habR(rn){var r=parseR(rn),ne=P.c.ne,h="<h2>Habilidades de "+esc(rn)+"</h2>";if(r.pas)h+='<div class="sub">Passiva</div>'+habCard(r.pas,ne<5);
 return h+'<div class="sub" style="margin-top:8px">Habilidades raciais</div>'+r.hab.map(function(o){return habCard(o,false)}).join("")}
 document.addEventListener("click",function(e){var q=e.target.closest("[data-p]");if(!q||!P||!P.c)return;var a=q.dataset.p;
@@ -369,6 +393,35 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-uni]
 renderUni();
 
 dyn();
+</script>
+<script>
+var MK="amnesya-mesa-v1",mesa=[];try{mesa=JSON.parse(localStorage.getItem(MK)||"[]")}catch(e){}
+function msave(){try{localStorage.setItem(MK,JSON.stringify(mesa))}catch(e){}}
+function enc(o){return "AMN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(t){var m=String(t).match(/AMN1:[A-Za-z0-9+\/=]+/);if(!m)return null;try{var f=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(5)))));if(!f||!R[f.race]||!Array.isArray(f.a)||f.a.length!==5)return null;f.a=f.a.map(function(x){return +x||0});f.ne=+f.ne||0;f.arm=+f.arm||0;f.name=String(f.name||"");f.f=f.f&&typeof f.f==="object"?f.f:{};f.sk=f.sk&&typeof f.sk==="object"?f.sk:{};return f}catch(e){return null}}
+function mCard(f,i){var old=C,c;C=f;try{c=calc()}catch(e){c={pv:0,pe:0,san:0,post:0}}C=old;
+var rn=R[f.race][0],ne=f.ne,fx=f.f,at=["FOR","AGI","INT","PRE","VIG"].map(function(n,j){return n+" "+f.a[j]}).join(" · "),sk=Object.keys(f.sk).filter(function(k){return f.sk[k]});
+var r=parseR(rn),hb=(r.pas?habCard(r.pas,ne<5,true):"")+r.hab.map(function(o){return habCard(o,false,true)}).join("");
+return '<div class="card"><div class="row"><span><b>'+esc(f.name||"Sem nome")+'</b><br><span class="sub">'+esc(rn)+' · N.E. '+ne+'%'+(fx.caminho?' · '+esc(fx.caminho):'')+(fx.sub?' · '+esc(fx.sub):'')+'</span></span><button data-sa="rm" data-i="'+i+'">Remover</button></div>'
++'<div style="margin-top:6px"><b>PV</b> '+c.pv+' · <b>PE</b> '+c.pe+' · <b>SAN</b> '+c.san+' · <b>Postura</b> '+c.post+'</div><div class="sub">'+at+'</div>'+(sk.length?'<div class="sub">Perícias treinadas: '+sk.map(esc).join(", ")+'</div>':'')
++'<div class="sub" style="margin-top:8px">Habilidades (toque para abrir)</div>'+hb+cardCS(fx,false)+'</div>'}
+function salas(){var el=document.getElementById("salas"),h='<h2>Sou jogador</h2><div class="card"><b>Enviar ficha ao mestre</b>';
+if(!saved.length)h+='<p class="sub">Salve uma ficha na aba Criar primeiro.</p>';
+else h+='<select id="sendSel" style="margin-top:8px">'+saved.map(function(f,i){return '<option value="'+i+'"'+(i===sendIdx?' selected':'')+'>'+esc(f.name||"Sem nome")+'</option>'}).join("")+'</select><div class="rw" style="margin-top:8px"><button data-sa="zap">Enviar pelo WhatsApp</button><button data-sa="copy">Copiar código</button></div><textarea id="sendOut" readonly rows="3" hidden style="width:100%;margin-top:8px"></textarea>';
+h+='</div><h2>Sou o mestre</h2><div class="card"><b>Receber ficha</b><textarea id="mIn" rows="3" placeholder="Cole aqui o código que o jogador mandou" style="width:100%;margin-top:8px"></textarea><button data-sa="add" style="margin-top:8px">Adicionar à mesa</button><div id="mMsg" class="sub"></div></div>';
+h+=mesa.length?mesa.map(mCard).join(""):'<div class="card sub">Nenhuma ficha na mesa ainda.</div>';
+h+='<div class="card sub">Login com Google e sala ao vivo, sem copiar e colar, ficam para as próximas etapas.</div>';el.innerHTML=h}
+document.addEventListener("click",function(e){
+if(e.target.closest("#mbtn")){var m=document.getElementById("menu");m.hidden=!m.hidden;return}
+if(!e.target.closest("#menu"))document.getElementById("menu").hidden=true;
+var b=e.target.closest("[data-sa]");if(!b)return;var a=b.dataset.sa;
+if(a==="zap"||a==="copy"){var f=saved[+document.getElementById("sendSel").value];if(!f)return;var code=enc(f),o=document.getElementById("sendOut");o.hidden=false;o.value=code;o.select();
+if(a==="zap")window.open("https://wa.me/?text="+encodeURIComponent("Minha ficha de AMNESYA ("+(f.name||"sem nome")+"). Cole o código no site, aba Salas:\n"+code),"_blank");
+else{try{navigator.clipboard.writeText(code)}catch(x){try{document.execCommand("copy")}catch(y){}}}}
+else if(a==="add"){var g=dec(document.getElementById("mIn").value),msg;
+if(!g)msg="Código inválido. Confira se copiou inteiro.";else{var k=mesa.findIndex(function(x){return x.name===g.name});if(k>=0)mesa[k]=g;else mesa.push(g);msave();msg="Ficha de "+(g.name||"sem nome")+" adicionada."}
+salas();document.getElementById("mMsg").textContent=msg}
+else if(a==="rm"){mesa.splice(+b.dataset.i,1);msave();salas()}});
 </script>
 </body>
 </html>
