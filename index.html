@@ -94,7 +94,7 @@ textarea{font-family:inherit}
 <div class="card"><ul><li><b>Personagens:</b> suas fichas salvas.</li><li><b>Criar:</b> monte um personagem seguindo o livro.</li><li><b>Jogar:</b> controle PV, PE, Sanidade, postura e habilidades na mesa.</li><li><b>Livro:</b> raças, caminhos e regras para consulta.</li><li><b>Salas:</b> mande sua ficha ao mestre, ou, como mestre, veja o resumo dos jogadores.</li></ul>
 <div class="rw" style="margin-top:8px"><button data-tab="criar">Criar personagem</button><button data-tab="personagens">Meus personagens</button><button data-tab="livro" data-go="lv-racas">Raças</button><button data-tab="livro" data-go="lv-classes">Classes</button><button data-tab="livro" data-go="lv-habs">Habilidades</button></div></div>
 <div class="sub">Ferramenta feita por jogadores para a mesa. Em caso de dúvida, vale o Livro de Regras.</div></section>
-<section id="t-personagens" hidden><h2>Meus personagens</h2><div id="saved"></div><button data-tab="criar" style="width:100%">Novo personagem</button></section>
+<section id="t-personagens" hidden><div id="acct"></div><h2>Meus personagens</h2><div id="saved"></div><button data-tab="criar" style="width:100%">Novo personagem</button></section>
 <section id="t-salas" hidden><div id="salas"></div></section>
 <section id="t-criar" hidden>
 
@@ -397,20 +397,20 @@ dyn();
 <script>
 var MK="amnesya-mesa-v1",mesa=[];try{mesa=JSON.parse(localStorage.getItem(MK)||"[]")}catch(e){}
 function msave(){try{localStorage.setItem(MK,JSON.stringify(mesa))}catch(e){}}
-function enc(o){return "AMN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function enc(o){return "AMN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(typeof strip==="function"?strip(o):o))))}
 function dec(t){var m=String(t).match(/AMN1:[A-Za-z0-9+\/=]+/);if(!m)return null;try{var f=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(5)))));if(!f||!R[f.race]||!Array.isArray(f.a)||f.a.length!==5)return null;f.a=f.a.map(function(x){return +x||0});f.ne=+f.ne||0;f.arm=+f.arm||0;f.name=String(f.name||"");f.f=f.f&&typeof f.f==="object"?f.f:{};f.sk=f.sk&&typeof f.sk==="object"?f.sk:{};return f}catch(e){return null}}
-function mCard(f,i){var old=C,c;C=f;try{c=calc()}catch(e){c={pv:0,pe:0,san:0,post:0}}C=old;
+function mCard(f,i,lv,pn){var old=C,c;C=f;try{c=calc()}catch(e){c={pv:0,pe:0,san:0,post:0}}C=old;
 var rn=R[f.race][0],ne=f.ne,fx=f.f,at=["FOR","AGI","INT","PRE","VIG"].map(function(n,j){return n+" "+f.a[j]}).join(" · "),sk=Object.keys(f.sk).filter(function(k){return f.sk[k]});
 var r=parseR(rn),hb=(r.pas?habCard(r.pas,ne<5,true):"")+r.hab.map(function(o){return habCard(o,false,true)}).join("");
-return '<div class="card"><div class="row"><span><b>'+esc(f.name||"Sem nome")+'</b><br><span class="sub">'+esc(rn)+' · N.E. '+ne+'%'+(fx.caminho?' · '+esc(fx.caminho):'')+(fx.sub?' · '+esc(fx.sub):'')+'</span></span><button data-sa="rm" data-i="'+i+'">Remover</button></div>'
-+'<div style="margin-top:6px"><b>PV</b> '+c.pv+' · <b>PE</b> '+c.pe+' · <b>SAN</b> '+c.san+' · <b>Postura</b> '+c.post+'</div><div class="sub">'+at+'</div>'+(sk.length?'<div class="sub">Perícias treinadas: '+sk.map(esc).join(", ")+'</div>':'')
+return '<div class="card"><div class="row"><span><b>'+esc(f.name||"Sem nome")+'</b><br><span class="sub">'+esc(rn)+' · N.E. '+ne+'%'+(fx.caminho?' · '+esc(fx.caminho):'')+(fx.sub?' · '+esc(fx.sub):'')+'</span></span>'+(i>=0?'<button data-sa="rm" data-i="'+i+'">Remover</button>':'')+'</div>'
++'<div style="margin-top:6px">'+(lv?'<b>PV</b> '+lv.pv[0]+'/'+lv.pv[1]+' · <b>PE</b> '+lv.pe[0]+'/'+lv.pe[1]+' · <b>SAN</b> '+lv.san[0]+'/'+lv.san[1]+' · <b>PA</b> '+lv.pa+' · <b>Postura</b> '+lv.post:'<b>PV</b> '+c.pv+' · <b>PE</b> '+c.pe+' · <b>SAN</b> '+c.san+' · <b>Postura</b> '+c.post)+'</div>'+(lv&&lv.lost.length?'<div class="sub">Perdidas: '+lv.lost.map(esc).join(", ")+'</div>':'')+(pn?'<div class="sub">Jogador: '+esc(pn)+'</div>':'')+'<div class="sub">'+at+'</div>'+(sk.length?'<div class="sub">Perícias treinadas: '+sk.map(esc).join(", ")+'</div>':'')
 +'<div class="sub" style="margin-top:8px">Habilidades (toque para abrir)</div>'+hb+cardCS(fx,false)+'</div>'}
-function salas(){var el=document.getElementById("salas"),h='<h2>Sou jogador</h2><div class="card"><b>Enviar ficha ao mestre</b>';
+function salasOld(){var h='<h2>Sou jogador</h2><div class="card"><b>Enviar ficha ao mestre</b>';
 if(!saved.length)h+='<p class="sub">Salve uma ficha na aba Criar primeiro.</p>';
 else h+='<select id="sendSel" style="margin-top:8px">'+saved.map(function(f,i){return '<option value="'+i+'"'+(i===sendIdx?' selected':'')+'>'+esc(f.name||"Sem nome")+'</option>'}).join("")+'</select><div class="rw" style="margin-top:8px"><button data-sa="zap">Enviar pelo WhatsApp</button><button data-sa="copy">Copiar código</button></div><textarea id="sendOut" readonly rows="3" hidden style="width:100%;margin-top:8px"></textarea>';
 h+='</div><h2>Sou o mestre</h2><div class="card"><b>Receber ficha</b><textarea id="mIn" rows="3" placeholder="Cole aqui o código que o jogador mandou" style="width:100%;margin-top:8px"></textarea><button data-sa="add" style="margin-top:8px">Adicionar à mesa</button><div id="mMsg" class="sub"></div></div>';
 h+=mesa.length?mesa.map(mCard).join(""):'<div class="card sub">Nenhuma ficha na mesa ainda.</div>';
-h+='<div class="card sub">Login com Google e sala ao vivo, sem copiar e colar, ficam para as próximas etapas.</div>';el.innerHTML=h}
+return h}
 document.addEventListener("click",function(e){
 if(!e.target.closest("#menu"))document.getElementById("menu").hidden=true;
 var b=e.target.closest("[data-sa]");if(!b)return;var a=b.dataset.sa;
@@ -435,6 +435,80 @@ else if(a==="xadd"){var v=function(i){return document.getElementById(i).value},n
 else if(a==="xrm"){var u=(P.x||[])[+q.dataset.i];if(!u)return;P.x.splice(+q.dataset.i,1);P.log.push("Apagou: "+u.n)}
 else return;psave();play()},true);
 (function(){var f=function(L){return L.map(function(x){return '<details class="card"><summary><b>'+esc(x[0])+'</b></summary><p>'+esc(x[1])+'</p></details>'}).join("")};document.getElementById("lhabs").innerHTML=f(EX.post);document.getElementById("lcond").innerHTML=f(EX.cond)})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var CFG={apiKey:"AIzaSyCGWiBzzglJrbHMGTQxGtIzWAmNJnrQssI",authDomain:"amnesia-515d5.firebaseapp.com",projectId:"amnesia-515d5",storageBucket:"amnesia-515d5.firebasestorage.app",messagingSenderId:"707906060987",appId:"1:707906060987:web:98cca0c8e95d6ec8955f9e"};
+var FB={ok:false,user:null,db:null,auth:null,msg:"",sync:""},MC="amnesya-cloud-v1",ML="amnesya-sala-v1",RM={rooms:[],open:null,members:[]},rIn={code:"",name:""},unF=null,unR=null,unM=null,pushT=null,rT=null;
+function lget(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fberr(e){var c=String(e&&e.code||"").replace("firestore/",""),m={"auth/unauthorized-domain":"Falta autorizar o domínio amnesyarpg.github.io em Authentication → Settings → Authorized domains.","auth/operation-not-allowed":"O login Google ainda não foi ativado em Authentication → Sign-in method.","permission-denied":"Sem permissão. Confira se as regras do Firestore foram publicadas.","auth/popup-blocked":"O navegador bloqueou a janela de login. Permita pop-ups e tente de novo.","auth/popup-closed-by-user":"Login cancelado.","unavailable":"Sem conexão com o servidor.","failed-precondition":"O banco de dados Firestore ainda não foi criado."};return m[c]||("Erro: "+(c||(e&&e.message)||e))}
+function note(m){FB.msg=m||"";acct()}
+function strip(f){var o=JSON.parse(JSON.stringify(f));delete o._h;delete o._t;return o}
+function stamp(){saved.forEach(function(f){var h=JSON.stringify(strip(f));if(f._h!==h){f._h=h;f._t=Date.now()}})}
+function chk(f){if(!f||!R[f.race]||!Array.isArray(f.a)||f.a.length!==5)return null;f.a=f.a.map(function(x){return +x||0});f.ne=+f.ne||0;f.arm=+f.arm||0;f.name=String(f.name||"");f.f=f.f&&typeof f.f==="object"?f.f:{};f.sk=f.sk&&typeof f.sk==="object"?f.sk:{};return f}
+var _p=persist;persist=function(){stamp();_p();cloudPush();roomSync()};
+var _s=psave;psave=function(){_s();roomSync()};
+var _l=list;list=function(){_l();acct()};
+function applyList(a){saved=a;_p();list()}
+function cdoc(){return FB.db.collection("users").doc(FB.user.uid).collection("data").doc("fichas")}
+function cloudPush(){if(!FB.user)return;clearTimeout(pushT);FB.sync="…";acct();pushT=setTimeout(function(){var ts=Date.now();lset(MC,{uid:FB.user.uid,ts:ts});cdoc().set({list:JSON.stringify(saved),ts:ts}).then(function(){FB.sync="ok";acct()}).catch(function(e){FB.sync="";note(fberr(e))})},700)}
+function cloudStart(){cloudStop();unF=cdoc().onSnapshot(function(s){if(s.metadata&&s.metadata.hasPendingWrites)return;var d=s.exists?s.data():null;if(!d){cloudPush();return}
+var cl=[];try{cl=JSON.parse(d.list||"[]")}catch(e){}cl=cl.filter(function(f){return f&&R[f.race]});var mm=lget(MC)||{};
+if(mm.uid!==FB.user.uid){lset(MC,{uid:FB.user.uid,ts:0});var map={};cl.concat(saved).forEach(function(f){var k=f.name||"";if(!map[k]||(f._t||0)>(map[k]._t||0))map[k]=f});applyList(Object.keys(map).map(function(k){return map[k]}));cloudPush()}
+else if(d.ts>(mm.ts||0)){applyList(cl);lset(MC,{uid:FB.user.uid,ts:d.ts})}
+FB.sync="ok";acct()},function(e){note(fberr(e))})}
+function cloudStop(){if(unF){unF();unF=null}}
+function acct(){var h;
+if(!FB.ok)h='<div class="card sub">O login com Google funciona no site amnesyarpg.github.io/amnesya.</div>';
+else if(!FB.user)h='<div class="card"><b>Conta Google</b><p class="sub">Entre para guardar seus personagens na conta (celular e notebook iguais) e usar as salas ao vivo.</p><button class="p" data-fb="login" style="width:100%">Entrar com Google</button></div>';
+else h='<div class="card"><b>'+esc(FB.user.displayName||FB.user.email||"Conta")+'</b><br><span class="sub">'+esc(FB.user.email||"")+' · '+(FB.sync==="ok"?"fichas sincronizadas":FB.sync?"sincronizando…":"conectado")+'</span><div class="rw" style="margin-top:8px"><button data-fb="logout">Sair</button></div></div>';
+if(FB.msg)h+='<div class="warn">'+esc(FB.msg)+'</div>';
+["acct","acct2"].forEach(function(i){var e=document.getElementById(i);if(e)e.innerHTML=h})}
+function genCode(){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<6;i++)o+=c[Math.floor(Math.random()*c.length)];return o}
+function rooms(){return FB.db.collection("rooms")}
+function roomStart(){roomStop();unR=rooms().where("owner","==",FB.user.uid).onSnapshot(function(s){RM.rooms=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});salasRefresh()},function(e){note(fberr(e))})}
+function roomStop(){if(unR){unR();unR=null}if(unM){unM();unM=null}RM={rooms:[],open:null,members:[]}}
+function openRoom(c){if(unM){unM();unM=null}RM.open=c;RM.members=[];unM=rooms().doc(c).collection("members").onSnapshot(function(s){RM.members=s.docs.map(function(d){return{id:d.id,d:d.data()}});salasRefresh()},function(e){note(fberr(e))});salasRefresh()}
+function closeRoom(){if(unM){unM();unM=null}RM.open=null;RM.members=[]}
+function mkRoom(n){var c=genCode();rooms().doc(c).get().then(function(s){if(s.exists)return mkRoom(n);return rooms().doc(c).set({owner:FB.user.uid,name:n,ownerName:FB.user.displayName||"",ts:Date.now()}).then(function(){note("");openRoom(c)})}).catch(function(e){note(fberr(e))})}
+function joinRoom(c,i){c=String(c).trim().toUpperCase();var f=saved[i];if(!f||!c)return;rooms().doc(c).get().then(function(s){if(!s.exists){note("Sala não encontrada. Confira o código.");return}lset(ML,{code:c,name:f.name,room:s.data().name||""});return pushMember().then(function(){note("");salasRefresh()})}).catch(function(e){note(fberr(e))})}
+function pushMember(){var j=lget(ML);if(!FB.user||!j)return Promise.resolve();var f=saved.filter(function(x){return x.name===j.name})[0];if(!f)return Promise.resolve();var lv="";
+if(typeof P!=="undefined"&&P&&P.c&&P.c.name===f.name&&P.pv)lv=JSON.stringify({pv:P.pv,pe:P.pe,san:P.san,pa:P.pa,post:P.post,lost:P.lost||[]});
+return rooms().doc(j.code).collection("members").doc(FB.user.uid).set({name:f.name,pname:FB.user.displayName||"",ficha:JSON.stringify(strip(f)),live:lv,ts:Date.now()}).catch(function(e){note(fberr(e))})}
+function roomSync(){if(!FB.user||!lget(ML))return;clearTimeout(rT);rT=setTimeout(pushMember,1200)}
+function memCard(m){var d=m.d,f=null,lv=null;try{f=chk(JSON.parse(d.ficha))}catch(e){}if(!f)return '<div class="card sub">Ficha inválida de '+esc(d.pname||"jogador")+'</div>';
+try{var l=JSON.parse(d.live||"null");if(l)lv={pv:[+l.pv[0]||0,+l.pv[1]||0],pe:[+l.pe[0]||0,+l.pe[1]||0],san:[+l.san[0]||0,+l.san[1]||0],pa:+l.pa||0,post:+l.post||0,lost:(l.lost||[]).map(String)}}catch(e){lv=null}
+return mCard(f,-1,lv,d.pname)+'<div class="rw" style="margin:-4px 0 10px"><button data-fb="kick" data-u="'+esc(m.id)+'">Remover jogador da sala</button></div>'}
+function playerHTML(){var j=lget(ML),h='<h2>Sou jogador</h2><div class="card">';
+if(j)h+='<b>Na sala '+esc(j.code)+'</b> <span class="sub">'+esc(j.room||"")+'</span><div class="sub">Ficha: '+esc(j.name)+'. O mestre vê a ficha e seus PV, PE e SAN ao vivo.</div><div class="rw" style="margin-top:8px"><button data-fb="upd">Atualizar ficha agora</button><button data-fb="leave">Sair da sala</button></div>';
+else if(!saved.length)h+='<p class="sub">Salve uma ficha na aba Criar primeiro.</p>';
+else h+='<b>Entrar numa sala</b><input id="rcode" placeholder="Código da sala (6 letras)" value="'+esc(rIn.code)+'" style="margin-top:8px;text-transform:uppercase"><select id="rsel" style="margin-top:8px">'+saved.map(function(f,i){return '<option value="'+i+'">'+esc(f.name||"Sem nome")+'</option>'}).join("")+'</select><button class="p" data-fb="join" style="width:100%;margin-top:8px">Entrar na sala</button>';
+return h+'</div>'}
+function masterHTML(){var h='<h2>Sou mestre</h2><div class="card"><b>Criar sala</b><input id="rname" placeholder="Nome da sala (ex: Mesa de sexta)" value="'+esc(rIn.name)+'" style="margin-top:8px"><button class="p" data-fb="mk" style="width:100%;margin-top:8px">Criar sala</button></div>';
+RM.rooms.forEach(function(r){var on=RM.open===r.id;h+='<div class="card"><b>'+esc(r.name||"Sala")+'</b><br><span class="sub">Código: <b>'+esc(r.id)+'</b> · passe aos jogadores</span><div class="rw" style="margin-top:8px"><button data-fb="open" data-c="'+esc(r.id)+'">'+(on?"Fechar":"Ver fichas")+'</button><button data-fb="del" data-c="'+esc(r.id)+'">Apagar sala</button></div></div>';
+if(on)h+=RM.members.length?RM.members.map(memCard).join(""):'<div class="card sub">Ninguém entrou ainda.</div>'});
+return h}
+function salas(){var el=document.getElementById("salas");if(!el)return;var a=document.getElementById("rcode"),b=document.getElementById("rname");if(a)rIn.code=a.value;if(b)rIn.name=b.value;
+var h='<div id="acct2"></div>'+(FB.user?playerHTML()+masterHTML():'')+'<details class="card"><summary><b>Sem login: enviar ficha por código</b></summary>'+salasOld()+'</details>';
+el.innerHTML=h;acct()}
+function salasRefresh(){var t=document.getElementById("t-salas");if(t&&!t.hidden)salas()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-fb]");if(!b||!FB.ok)return;var a=b.dataset.fb,c=b.dataset.c;
+if(a==="login"){var p=new firebase.auth.GoogleAuthProvider();FB.auth.signInWithPopup(p).catch(function(x){if(x.code==="auth/popup-blocked")FB.auth.signInWithRedirect(p);else note(fberr(x))})}
+else if(a==="logout"){cloudStop();roomStop();FB.auth.signOut();salasRefresh()}
+else if(!FB.user)return;
+else if(a==="mk"){var n=(document.getElementById("rname").value||"").trim()||"Minha sala";rIn.name="";mkRoom(n)}
+else if(a==="join"){joinRoom(document.getElementById("rcode").value,+document.getElementById("rsel").value)}
+else if(a==="upd"){pushMember().then(function(){note("Ficha atualizada na sala.")})}
+else if(a==="leave"){var j=lget(ML);lset(ML,null);if(j)rooms().doc(j.code).collection("members").doc(FB.user.uid).delete().catch(function(x){note(fberr(x))});salas()}
+else if(a==="open"){if(RM.open===c){closeRoom();salasRefresh()}else openRoom(c)}
+else if(a==="del"){if(!confirm("Apagar a sala "+c+"?"))return;if(RM.open===c)closeRoom();rooms().doc(c).delete().catch(function(x){note(fberr(x))})}
+else if(a==="kick"){rooms().doc(RM.open).collection("members").doc(b.dataset.u).delete().catch(function(x){note(fberr(x))})}});
+try{if(window.firebase){firebase.initializeApp(CFG);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ok=true}}catch(e){}
+acct();
+if(FB.ok)FB.auth.onAuthStateChanged(function(u){FB.user=u;FB.sync="";if(u){cloudStart();roomStart();setTimeout(pushMember,1500)}else{cloudStop();roomStop()}acct();salasRefresh()});
 </script>
 </body>
 </html>
