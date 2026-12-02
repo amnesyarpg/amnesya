@@ -108,11 +108,22 @@ h2::after{content:"";display:block;height:1px;margin-top:6px;background:linear-g
 .tl .it.dn{opacity:.75}
 #flash{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0}#flash.on{animation:fl .7s ease-out}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 .big2{font-size:26px;font-weight:700}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);flex:0 0 auto}.ph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3a0d0d,#150808);color:#fff;font-weight:700;font-size:22px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+.pc{border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .2s}.pc:active{transform:scale(.97)}.pc.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pc .pcimg{width:100%;height:120px;border-radius:0;border:0;border-bottom:1px solid var(--bd);object-fit:cover;display:flex}.pc .pcb{padding:8px 10px}.pc.low{animation:lowp 1.8s infinite}@keyframes lowp{0%,100%{box-shadow:0 0 0 0 #c0392b00}50%{box-shadow:0 0 14px 2px #c0392baa}}
+.rhead{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.rhead>div{flex:1}
+#show{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;animation:shin .6s ease both}
+#show .sh-in{max-width:520px}#show .sh-k{letter-spacing:.3em;font-size:12px;opacity:.8;text-transform:uppercase}#show .sh-t{font-family:"DejaVu Serif",Georgia,serif;font-weight:700;font-size:clamp(32px,10vw,68px);line-height:1.05;margin:14px 0;text-transform:uppercase;animation:shp 2.4s ease-in-out infinite}#show .sh-x{font-size:18px;opacity:.92;margin-bottom:22px}
+#show.k-drama{background:radial-gradient(circle at 50% 40%,#3a0000f2,#000 85%);color:#ffdada}#show.k-san{background:radial-gradient(circle at 50% 40%,#2c0b3df2,#000 85%);color:#ecd9ff}#show.k-loot{background:radial-gradient(circle at 50% 40%,#3a2c00f2,#000 85%);color:#fff0b8}#show.k-info{background:radial-gradient(circle at 50% 40%,#12202ef2,#000 85%);color:#dcebff}
+@keyframes shin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}@keyframes shp{0%,100%{text-shadow:0 0 6px #0000}50%{text-shadow:0 0 28px currentColor}}
+#toast{position:fixed;left:12px;right:12px;bottom:70px;z-index:80;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:10px 14px;display:none}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
 </style>
 </head>
 <body>
 <header class="hero"><div class="kick">Livro de Regras · Fichas</div><h1>AMNESYA</h1><div class="sub">Criar · Jogar · Consultar</div></header>
-<div class="topbar"><button id="mbtn" aria-label="Menu" onclick="var m=document.getElementById('menu');m.hidden=!m.hidden;event.stopPropagation()">⋮</button><span id="ttl">Início</span></div><div id="menu" hidden><button data-tab="inicio">Início e história</button><button data-tab="criar">Criar personagem</button><button data-tab="personagens">Meus personagens</button><button data-tab="jogar">Jogar</button><button data-tab="cad">🗒️ Caderno do personagem</button><button data-tab="dados">🎲 Dados</button><button data-tab="conta">🔑 Conta</button><div class="gp">Consulta</div><button data-tab="busca">🔎 Buscar em tudo</button><button data-tab="enc">📖 Enciclopédia de AMNESYA</button><button data-tab="livro" data-go="lv-racas">Raças</button><button data-tab="livro" data-go="lv-classes">Classes e subclasses</button><button data-tab="livro" data-go="lv-habs">Habilidades de postura</button><button data-tab="livro" data-go="lv-cond">Condições</button><button data-tab="comp">⚖️ Comparar raças</button><button data-tab="evo">🌱 Evolução (N.E.)</button><div class="gp">Mesa</div><button data-tab="salas">Salas (mestre e jogador)</button><div class="gp">Aparência</div><button id="thbtn" data-th="1">🌗 Tema: Auto</button></div>
+<div class="topbar"><button id="mbtn" aria-label="Menu" onclick="var m=document.getElementById('menu');m.hidden=!m.hidden;event.stopPropagation()">⋮</button><span id="ttl">Início</span></div><div id="menu" hidden><button data-tab="inicio">Início e história</button><button data-tab="criar">Criar personagem</button><button data-tab="personagens">Meus personagens</button><button data-tab="jogar">Jogar</button><button data-tab="cad">🗒️ Caderno do personagem</button><button data-tab="dados">🎲 Dados</button><button data-tab="conta">🔑 Conta</button><div class="gp">Consulta</div><button data-tab="busca">🔎 Buscar em tudo</button><button data-tab="enc">📖 Enciclopédia de AMNESYA</button><button data-tab="livro" data-go="lv-racas">Raças</button><button data-tab="livro" data-go="lv-classes">Classes e subclasses</button><button data-tab="livro" data-go="lv-habs">Habilidades de postura</button><button data-tab="livro" data-go="lv-cond">Condições</button><button data-tab="comp">⚖️ Comparar raças</button><button data-tab="evo">🌱 Evolução (N.E.)</button><div class="gp">Mesa</div><button data-tab="salas">Salas (criar e entrar)</button><button data-tab="sala">🚪 Voltar à sala atual</button><div class="gp">Aparência</div><button id="thbtn" data-th="1">🌗 Tema: Auto</button></div>
 <section id="t-inicio" class="intro"><div class="world"><h2>AMNESYA</h2><span>O mundo depois de BELYON</span></div><h2>A história</h2>
 <div class="card"><p>Houve um tempo em que a superfície era um único mundo. A humanidade juntou ciência, tecnologia e magia até descobrir <b>BELYON</b>, uma matriz de energia, consciência e matéria que sustentava a própria realidade.</p>
 <p>Quando a federação principal tentou usar esse poder como arma, BELYON se desfez. Essa Desconstrução partiu a superfície em incontáveis <b>domos</b>, cada um com suas leis, sociedades e criaturas. A magia virou abundante, animais foram corrompidos, entidades surgiram e portas para mundos paralelos se abriram.</p>
@@ -130,13 +141,14 @@ h2::after{content:"";display:block;height:1px;margin-top:6px;background:linear-g
 <section id="t-comp" hidden><h2>Comparar raças</h2><div class="cmp"><select id="ca"></select><select id="cb"></select></div><div id="cres"></div></section>
 <section id="t-evo" hidden><h2>Evolução por N.E.</h2><select id="evsel"></select><div id="evres"></div></section>
 <section id="t-cad" hidden><h2>Caderno do personagem</h2><div id="cad"></div></section>
+<section id="t-sala" hidden><div id="sala"></div></section>
 <section id="t-conta" hidden><h2>Conta</h2><div id="acct3"></div><div class="sub">Com a conta Google, seus personagens ficam salvos na nuvem e aparecem em qualquer aparelho. Também libera as salas ao vivo.</div></section>
 <section id="t-criar" hidden>
 
 
 <h2>Personagem</h2>
 <div class="card">
-<input type="text" id="nome" placeholder="Nome do personagem" maxlength="40">
+<input type="text" id="nome" placeholder="Nome do personagem" maxlength="40"><div class="sub" style="margin:10px 0 4px">Imagem do personagem (opcional)</div><input type="file" id="imgf" accept="image/*"><div id="imgp" style="margin-top:6px"></div>
 <div style="height:8px"></div>
 <select id="raca"></select>
 </div>
@@ -207,7 +219,7 @@ return (C.name||"Sem nome")+" — "+x[0]+"\nN.E. "+C.ne+"%\n"+AS.map(function(s,
 var sendIdx=-1;
 function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function list(){var h="";if(!saved.length)h='<div class="card sub">Nenhum personagem salvo ainda. Monte um na aba Criar e toque em Salvar.</div>';
-saved.forEach(function(f,i){h+='<div class="card"><b>'+E(f.name||"Sem nome")+'</b><br><span class="sub">'+E(R[f.race][0])+' · N.E. '+f.ne+'%</span><div class="rw" style="margin-top:8px"><button data-act="plays" data-i="'+i+'">Jogar</button><button data-act="open" data-i="'+i+'">Editar</button><button data-act="send" data-i="'+i+'">Enviar ao mestre</button><button data-act="del" data-i="'+i+'">'+(confirmDel===i?"Confirmar":"Excluir")+'</button></div></div>'});
+saved.forEach(function(f,i){h+='<div class="card"><div style="display:flex;gap:12px;align-items:center">'+(typeof avF==="function"?avF(f):"")+'<div><b>'+E(f.name||"Sem nome")+'</b><br><span class="sub">'+E(R[f.race][0])+' · N.E. '+f.ne+'%</span></div></div><div class="rw" style="margin-top:8px"><button data-act="plays" data-i="'+i+'">Jogar</button><button data-act="open" data-i="'+i+'">Editar</button><button data-act="send" data-i="'+i+'">Enviar ao mestre</button><button data-act="del" data-i="'+i+'">'+(confirmDel===i?"Confirmar":"Excluir")+'</button></div></div>'});
 var el=document.getElementById("saved");if(el)el.innerHTML=h}
 function fill(){document.getElementById("nome").value=C.name;document.getElementById("raca").value=C.race}
 var sel=document.getElementById("raca");sel.innerHTML=R.map(function(x,i){return '<option value="'+i+'">'+x[0]+'</option>'}).join("");
@@ -231,7 +243,7 @@ var PK="amnesya-jogo-v1",P=null;
 try{var pr=localStorage.getItem(PK);if(pr)P=JSON.parse(pr)}catch(e){}
 function psave(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-var TABS=["inicio","personagens","criar","jogar","livro","salas","conta","dados","busca","enc","comp","evo","cad"],TT={busca:"Buscar",enc:"Enciclopédia",comp:"Comparar",evo:"Evolução",cad:"Caderno",dados:"Dados",conta:"Conta",inicio:"Início",personagens:"Personagens",criar:"Criar",jogar:"Jogar",livro:"Livro",salas:"Salas"};
+var TABS=["inicio","personagens","criar","jogar","livro","salas","conta","dados","busca","enc","comp","evo","cad","sala"],TT={sala:"Sala",busca:"Buscar",enc:"Enciclopédia",comp:"Comparar",evo:"Evolução",cad:"Caderno",dados:"Dados",conta:"Conta",inicio:"Início",personagens:"Personagens",criar:"Criar",jogar:"Jogar",livro:"Livro",salas:"Salas"};
 function tab(n){TABS.forEach(function(t){document.getElementById("t-"+t).hidden=(t!==n);var b=document.querySelector('#menu [data-tab="'+t+'"]');if(b)b.className=(t===n?"on":"")});document.getElementById("ttl").textContent=TT[n];document.getElementById("menu").hidden=true;if(n==="jogar")play();if(n==="personagens")list();if(n==="salas")salas();if(n==="conta"&&typeof acct==="function")acct();if(n==="dados"&&typeof dadosUI==="function")dadosUI();if(window.TABHOOK&&TABHOOK[n])TABHOOK[n]();window.scrollTo(0,0)}
 function startPlay(){var c=calc();P={c:JSON.parse(JSON.stringify(C)),conds:[],f:JSON.parse(JSON.stringify(C.f||{})),name:C.name,race:C.race,pv:[c.pv,c.pv],pe:[c.pe,c.pe],san:[c.san,c.san],pa:3,post:c.post,st:0,log:[],amt:{pv:1,pe:1,san:1}};psave();tab("jogar")}
 var NM={pv:"Pontos de Vida",pe:"Pontos de Esforço",san:"Sanidade"},CL={pv:"var(--bad)",pe:"var(--pe)",san:"var(--san)"};
@@ -691,7 +703,7 @@ else if(a==="rcopy"){try{navigator.clipboard.writeText(MD.resumoTxt||"")}catch(x
 else if(a==="rzap"){window.open("https://wa.me/?text="+encodeURIComponent(MD.resumoTxt||""),"_blank");return}
 else dirty=false;
 if(["iadd","inext","isort","ireset","ipub","ihid","idel","ipl","toini","nini"].indexOf(a)>=0)pubInit();
-if(dirty){mdSave();salas()}});
+if(dirty){mdSave();roomRender()}});
 document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.mi;if(!k||!MD)return;var p=k.split(":"),v=e.target.value,i=+p[1];
 if(p[0]==="iv"){MD.init.list[i].v=+v||0;clearTimeout(inT);inT=setTimeout(pubInit,800)}else if(p[0]==="np")MD.npcs[i].nota=v;else if(p[0]==="gs")MD.trig[i].se=v;else if(p[0]==="ge")MD.trig[i].ent=v;else if(p[0]==="notes")MD.notes=v;mdSave()});
 function salasRefresh(){var t=document.getElementById("t-salas");if(!t||t.hidden)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&t.contains(a)&&a.type!=="checkbox")return;salas()}
@@ -862,6 +874,117 @@ function buffCard(){if(!P.buffs||!P.buffs.length)return"";return '<div class="ca
 function rdList(){var c=P.c,r=parseR(R[c.race][0]),out=[];[r.pas].concat(r.hab).filter(Boolean).forEach(function(o){if(isPass(o)){var m=(o.t||"").match(/\+\s?(\d+)\s*(?:de\s*)?RD/i);if(m)out.push({n:o.n,v:m[1]})}});return out}
 function passCard(){var L=passList(),D=rdList();if(!L.length&&!D.length)return"";return '<div class="card"><b>Bônus passivos da raça</b>'+L.map(function(p){return '<div class="sub"><b>'+esc(p.n)+':</b> '+esc(p.fx.t)+' nas rolagens</div>'}).join("")+D.map(function(d){return '<div class="sub"><b>'+esc(d.n)+':</b> +'+d.v+' de RD (redução de dano)</div>'}).join("")+'</div>'}
 var _cj=cmbJ;cmbJ=function(){return _cj()+passCard()};
+</script>
+<script>
+/* ===== Sala separada, retratos, envio ao vivo e controle do mestre ===== */
+var ROLE="",SHOWLOG=lget("amnesya-showlog")||[],unMem2=null;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function okImg(x){return typeof x==="string"&&x.length<200000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x)}
+function avHTML(img,name,cls){return okImg(img)?'<img class="'+(cls||"av")+'" src="'+img+'" alt="">':'<div class="'+(cls||"av")+' ph">'+esc((name||"?").slice(0,1).toUpperCase())+'</div>'}
+function avF(f){return avHTML(f.f&&f.f.img,f.name)}
+function toast(m){var e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=m;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(function(){e.style.display="none"},3500)}
+function flashFx(c){var f=document.getElementById("flash");if(!f){f=document.createElement("div");f.id="flash";document.body.appendChild(f)}f.style.background="radial-gradient(circle at 50% 50%,transparent 30%,"+c+" 120%)";f.className="";void f.offsetWidth;f.className="on"}
+/* imagem do personagem */
+function imgPrev(){var e=document.getElementById("imgp");if(e)e.innerHTML=(C.f&&okImg(C.f.img)?'<img class="av" style="width:96px;height:96px" src="'+C.f.img+'"> <button data-img="rm">Remover imagem</button>':'<span class="sub">Nenhuma imagem</span>')}
+var _fl=fill;fill=function(){_fl();imgPrev()};imgPrev();
+document.addEventListener("change",function(e){var t=e.target;if(t.id!=="imgf"||!t.files[0])return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var cv=document.createElement("canvas"),S=200;cv.width=cv.height=S;var cx=cv.getContext("2d"),m=Math.min(im.width,im.height);cx.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);C.f=C.f||{};C.f.img=cv.toDataURL("image/jpeg",.72);imgPrev();toast("Imagem pronta. Toque em Salvar para guardar.")};im.src=fr.result};fr.readAsDataURL(t.files[0]);t.value=""});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-img]");if(b){if(C.f)delete C.f.img;imgPrev()}});
+/* overlay de tela cheia */
+var SHK={drama:["☠ Destino","k-drama"],san:["🧠 Sanidade","k-san"],loot:["⭐ Recompensa","k-loot"],info:["📜 Aviso","k-info"]};
+function showOverlay(k,t,x,quiet){var o=document.getElementById("show");if(o)o.remove();var K=SHK[k]||SHK.info;o=document.createElement("div");o.id="show";o.className=K[1];o.innerHTML='<div class="sh-in"><div class="sh-k">'+K[0]+'</div><div class="sh-t">'+esc(t||"")+'</div><div class="sh-x">'+esc(x||"").replace(/\n/g,"<br>")+'</div><button data-sh="x">Continuar</button></div>';document.body.appendChild(o);
+if(!quiet){try{if(navigator.vibrate)navigator.vibrate(k==="drama"?[120,80,220]:[60])}catch(x){}if(k==="drama")flashFx("#c0392b");else if(k==="san")flashFx("#8e44ad")}}
+document.addEventListener("click",function(e){if(e.target.closest("[data-sh]")||e.target.id==="show"){var o=document.getElementById("show");if(o)o.remove()}});
+function logShow(k,t,x){SHOWLOG.unshift({k:k,t:t,x:x,ts:Date.now()});SHOWLOG=SHOWLOG.slice(0,20);lset("amnesya-showlog",SHOWLOG)}
+/* jogador: escuta a sala e os comandos do mestre */
+function pActive(){var j=lget(ML);return typeof P!=="undefined"&&P&&P.c&&j&&P.c.name===j.name&&P.pv}
+function handleShow(js){var x=jp(js,null);if(!x||!x.id||!PLc)return;var k="amnesya-lastshow-"+PLc;if(lget(k)===x.id)return;lset(k,x.id);if(Date.now()-(x.ts||0)>600000)return;showOverlay(x.k,x.t,x.x);logShow(x.k,x.t,x.x)}
+function applyCmd(c){var KN={pv:"PV",pe:"PE",san:"Sanidade"};
+if(c.t==="hp"||c.t==="mx"){var m=P[c.k];if(!m)return;var v=+c.v||0;if(c.t==="hp"){m[0]=Math.max(0,Math.min(m[1],m[0]+v));P.log.push("Mestre: "+KN[c.k]+" "+(v>0?"+":"")+v);flashFx(v<0?(c.k==="san"?"#8e44ad":c.k==="pe"?"#2f80c0":"#c0392b"):"#2e9e57")}else{m[1]=Math.max(1,m[1]+v);if(m[0]>m[1])m[0]=m[1];P.log.push("Mestre: máximo de "+KN[c.k]+" "+(v>0?"+":"")+v)}}
+else if(c.t==="cond"){P.conds=P.conds||[];var i=P.conds.indexOf(c.n);if(c.on&&i<0)P.conds.push(c.n);else if(!c.on&&i>=0)P.conds.splice(i,1);P.log.push("Mestre: condição "+c.n+(c.on?" aplicada":" removida"))}
+else if(c.t==="ab"){if(c.on){P.x=(P.x||[]).concat([{n:c.n,t:c.x||"",pe:c.pe||"",pa:c.pa||"",d:c.d||""}]);P.log.push("Mestre deu a habilidade: "+c.n)}else{var had=(P.x||[]).length;P.x=(P.x||[]).filter(function(u){return u.n!==c.n});if(P.x.length===had){P.lost=P.lost||[];if(P.lost.indexOf(c.n)<0)P.lost.push(c.n)}P.log.push("Mestre tirou a habilidade: "+c.n)}}}
+function cmdsApply(list){if(!PLc)return;var sk="amnesya-cmds-"+PLc,seen=lget(sk)||[],pk="amnesya-pend-"+PLc,changed=false,queued=0;
+list.forEach(function(c){if(!c||!c.id||seen.indexOf(c.id)>=0)return;seen.push(c.id);
+if(c.t==="show"){showOverlay(c.k,c.ti,c.x);logShow(c.k,c.ti,c.x);return}
+if(pActive()){applyCmd(c);changed=true}else{var q=lget(pk)||[];q.push(c);lset(pk,q);queued++}});
+lset(sk,seen.slice(-60));if(changed){psave();if(!document.getElementById("t-jogar").hidden)play();roomSync();toast("O mestre atualizou sua ficha.")}
+if(queued)toast("O mestre enviou ajustes. Abra Jogar com a ficha "+(lget(ML)||{}).name+" para aplicar.")}
+function applyPending(){var j=lget(ML);if(!j||!pActive())return;var pk="amnesya-pend-"+j.code,q=lget(pk)||[];if(!q.length)return;q.forEach(applyCmd);lset(pk,[]);psave();roomSync();toast("Ajustes do mestre aplicados.")}
+var _sp=startPlay;startPlay=function(){_sp.apply(this,arguments);applyPending();if(!document.getElementById("t-jogar").hidden)play()};
+function plEnsure(){var j=lget(ML);if(!FB.user||!j){plStop();return}if(PLc!==j.code){plStop();PLc=j.code;
+unP=rooms().doc(j.code).onSnapshot(function(sn){RP=sn.exists?sn.data():null;if(RP&&RP.pshow)handleShow(RP.pshow);salasRefresh()},function(){});
+unMem2=rooms().doc(j.code).collection("members").doc(FB.user.uid).onSnapshot(function(sn){if(sn.exists){var d=sn.data();if(d.cmds)cmdsApply(jp(d.cmds,[]))}},function(){})}}
+function plStop(){if(unP){unP();unP=null}if(unMem2){unMem2();unMem2=null}PLc=null;RP=null}
+FB.ok&&FB.auth&&FB.auth.onAuthStateChanged(function(u){if(u)setTimeout(plEnsure,1200)});
+function joinRoom(c,i){c=String(c).trim().toUpperCase();var f=saved[i];if(!f||!c)return;rooms().doc(c).get().then(function(s){if(!s.exists){note("Sala não encontrada. Confira o código.");return}lset(ML,{code:c,name:f.name,room:s.data().name||""});return pushMember().then(function(){note("");ROLE="p";plEnsure();tab("sala")})}).catch(function(e){note(fberr(e))})}
+var _or2=openRoom;openRoom=function(c){_or2(c);ROLE="m";tab("sala")};
+/* envio do mestre */
+function sendCmd(u,cmd){var m=RM.members.filter(function(x){return x.id===u})[0],arr=m?jp(m.d.cmds,[]):[];cmd.id=uid();arr.push(cmd);arr=arr.slice(-25);var js=JSON.stringify(arr);if(m)m.d.cmds=js;return rooms().doc(RM.open).collection("members").doc(u).update({cmds:js}).then(function(){toast("Enviado ✓")}).catch(function(e){note(fberr(e))})}
+function doShow(k,t,x,to){if(to==="all"){pubUpd({pshow:JSON.stringify({id:uid(),k:k,t:t,x:x,ts:Date.now()})});toast("Enviado a todos ✓")}else sendCmd(to,{t:"show",k:k,ti:t,x:x});MD.sent=(MD.sent||[]).concat([{k:k,t:t,to:to,ts:Date.now()}]).slice(-10);mdSave()}
+var PRE=[["drama","Vocês estão diante da morte","A escuridão se fecha. Cada segundo conta."],["drama","Algo observa vocês","Ninguém ousa se mexer."],["info","Rolem iniciativa","O combate começa agora."],["san","Teste de Sanidade","O que vocês viram não deveria existir."],["loot","Vocês encontraram algo","Algo brilha entre os destroços."],["info","Descanso","O grupo tem um momento de calma."]];
+function envSave(){var t=document.getElementById("ev-t"),x=document.getElementById("ev-x"),to=document.getElementById("ev-to");if(t)MD.evt=t.value;if(x)MD.evx=x.value;if(to)MD.to=to.value}
+function envH(){var M=RM.members,k=MD.envk||"drama",to=MD.to||"all",h='<div class="card"><b>Enviar aos jogadores</b><div class="sub">Aparece em tela cheia na tela deles.</div><div class="pills" style="margin-top:8px">'+Object.keys(SHK).map(function(q){return '<button class="'+(k===q?"on":"")+'" data-m="envk" data-v="'+q+'">'+SHK[q][0]+'</button>'}).join("")+'</div>'
++'<input id="ev-t" placeholder="Título grande" value="'+esc(MD.evt||"")+'"><textarea id="ev-x" rows="3" placeholder="Texto (opcional)" style="width:100%;margin-top:6px">'+esc(MD.evx||"")+'</textarea><select id="ev-to" style="margin-top:6px"><option value="all">Todos os jogadores</option>'+M.map(function(m){var f=pf(m);return '<option value="'+esc(m.id)+'"'+(to===m.id?" selected":"")+'>'+esc(f?f.name:"Jogador")+'</option>'}).join("")+'</select>'
++'<div class="rw" style="margin-top:8px"><button class="p" data-m="envsend">Enviar</button><button data-m="envprev">Pré-visualizar</button></div></div><div class="card"><b>Atalhos</b><div class="rw" style="margin-top:6px;flex-wrap:wrap">'+PRE.map(function(p,i){return '<button data-m="pre" data-v="'+i+'">'+esc(p[1])+'</button>'}).join("")+'</div></div>';
+if((MD.sent||[]).length)h+='<div class="card"><b>Enviados</b>'+MD.sent.slice().reverse().map(function(x){return '<div class="sub">'+esc(x.t||"(sem título)")+' · '+(x.to==="all"?"todos":"1 jogador")+' · '+ago(x.ts)+'</div>'}).join("")+'</div>';return h}
+function cenH(){var h='<div class="card"><input id="c-n" placeholder="Nome da cena ou local"><textarea id="c-d" rows="3" placeholder="Descrição que os jogadores vão ler" style="width:100%;margin-top:6px"></textarea><button class="p" data-m="cadd" style="width:100%;margin-top:6px">Adicionar cena</button></div>';
+MD.scenes.forEach(function(c,i){var on=MD.show===i;h+='<div class="card" '+(on?'style="border-color:var(--ac)"':"")+'><b>'+esc(c.n)+'</b><p class="sub">'+esc(c.d||"")+'</p><div class="rw"><button data-m="cshow" data-i="'+i+'">'+(on?"Encerrar cena":"Definir como cena atual")+'</button><button data-m="cfs" data-i="'+i+'">Mostrar em tela cheia</button><button data-m="cdel" data-i="'+i+'">Apagar</button></div></div>'});return h+'<div class="sub">A cena atual fica visível na sala de todos os jogadores. “Tela cheia” aparece grande, de uma vez.</div>'}
+function sorH(){var B=[["nome","Nome"],["rev","Reviravolta"],["clima","Clima"],["enc","Encontro"],["gancho","Gancho"],["taverna","Taverna"]];return '<div class="card"><b>Sorteios rápidos</b><div class="rw" style="margin-top:8px;flex-wrap:wrap">'+B.map(function(b){return '<button data-m="sor" data-v="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div></div>'+(MD.sor?'<div class="card" style="border-color:var(--ac)"><b>'+esc(MD.sor)+'</b><div class="rw" style="margin-top:8px"><button data-m="snota">Copiar para notas</button><button data-m="ssend">Mostrar aos jogadores</button></div></div>':"")}
+function pills(){var T=[["jog","Mesa"],["env","Enviar"],["ini","Iniciativa"],["npc","NPCs"],["gat","Gatilhos"],["not","Notas"],["rel","Relógios"],["cen","Cenas"],["sor","Sorteios"],["dad","Dados"]];return '<div class="pills">'+T.map(function(t){return '<button class="'+(MD.tab===t[0]?"on":"")+'" data-m="tab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>'}
+function pcard(m){var f=pf(m);if(!f)return '<div class="card sub">Ficha inválida</div>';var lv=plv(m),S=stat(f,lv),low=S.pv[1]&&S.pv[0]/S.pv[1]<=.3,cs=(lv?lv.conds:[]).slice(0,3).map(function(c){return '<span class="tag">'+esc(c)+'</span>'}).join(" ");
+return '<div class="pc'+(m.id===MD.sel?" on":"")+(low?" low":"")+'" data-m="sel" data-v="'+esc(m.id)+'">'+avHTML(f.f.img,f.name,"pcimg")+'<div class="pcb"><b>'+esc(f.name||"Sem nome")+'</b><div class="sub">'+esc(R[f.race][0])+' · '+f.ne+'%</div><div class="sub">PV '+S.pv[0]+'/'+S.pv[1]+'</div>'+mbar("pvb",S.pv)+'<div class="sub">PE '+S.pe[0]+'/'+S.pe[1]+'</div>'+mbar("peb",S.pe)+'<div class="sub">SAN '+S.san[0]+'/'+S.san[1]+'</div>'+mbar("snb",S.san)+(cs?'<div>'+cs+'</div>':"")+'</div></div>'}
+function ctlH(sm,f,lv){var h='<div class="card"><b>Ações do mestre</b><div class="sub">Os ajustes chegam na ficha de jogo do jogador (aba Jogar).</div><div class="rw" style="margin:8px 0"><span class="sub">Valor</span><input id="mm-a" type="number" inputmode="numeric" value="'+(MD.amt||1)+'" style="width:84px"></div>';
+[["pv","PV"],["pe","PE"],["san","SAN"]].forEach(function(q){h+='<div class="rw" style="margin:4px 0"><b style="width:42px">'+q[1]+'</b><button data-m="cmd" data-t="hp" data-k="'+q[0]+'" data-s="-1">− Dano</button><button data-m="cmd" data-t="hp" data-k="'+q[0]+'" data-s="1">+ Cura</button><button data-m="cmd" data-t="mx" data-k="'+q[0]+'" data-s="-1">máx −</button><button data-m="cmd" data-t="mx" data-k="'+q[0]+'" data-s="1">máx +</button></div>'});
+var on=lv?lv.conds:[];h+='<details class="card"><summary>Condições</summary><div class="chips" style="margin-top:6px">'+EX.cond.map(function(c){var a=on.indexOf(c[0])>=0;return '<button class="chip'+(a?" on":"")+'" data-m="cmd" data-t="cond" data-n="'+esc(c[0])+'" data-on="'+(a?0:1)+'">'+esc(c[0])+'</button>'}).join("")+'</div></details>';
+var r=parseR(R[f.race][0]),names=[r.pas].concat(r.hab).concat((f.f.uni||[]).map(uniO)).filter(function(o){return o&&o.n}).map(function(o){return o.n});
+h+='<details class="card"><summary>Dar ou tirar habilidade</summary><input id="mg-n" placeholder="Nome da habilidade"><textarea id="mg-x" rows="2" placeholder="O que ela faz" style="width:100%;margin-top:6px"></textarea><div class="gr"><label>PE<input id="mg-pe" type="number" inputmode="numeric"></label><label>PA<input id="mg-pa" type="number" inputmode="numeric"></label><label>Dado<input id="mg-d" placeholder="2d6"></label></div><button class="p" data-m="gab" style="width:100%;margin-top:6px">Dar habilidade</button><select id="mt-n" style="margin-top:8px">'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</select><button data-m="tak" style="margin-top:6px">Tirar esta habilidade</button></details>';
+return h+'<button data-m="tgt" data-v="'+esc(sm.id)+'" style="width:100%">Enviar mensagem só para ele</button></div>'}
+function jogH(){var M=RM.members;if(!M.length)return '<div class="card sub">Ninguém entrou ainda. Passe o código da sala aos jogadores.</div>';if(!MD.sel||!M.some(function(m){return m.id===MD.sel}))MD.sel=M[0].id;
+var h='<div class="pgrid">'+M.map(pcard).join("")+'</div>',sm=M.filter(function(m){return m.id===MD.sel})[0],f=sm&&pf(sm);if(!f)return h;var lv=plv(sm),S=stat(f,lv),tb=MD.ptab||"res";
+h+='<div class="card"><div style="display:flex;gap:12px;align-items:center">'+avHTML(f.f.img,f.name)+'<div><b>'+esc(f.name||"Sem nome")+'</b><br><span class="sub">'+esc(R[f.race][0])+' · N.E. '+f.ne+'%'+(f.f.caminho?' · '+esc(f.f.caminho):'')+(sm.d.pname?' · Jogador: '+esc(sm.d.pname):'')+(lv?'':' · sem dados ao vivo')+'</span></div></div>';
+h+='<div class="pills" style="margin-top:8px">'+[["res","Resumo"],["fic","Ficha"],["per","Perícias"],["hab","Habilidades"],["itn","Itens"],["con","Condições"]].map(function(t){return '<button class="'+(tb===t[0]?"on":"")+'" data-m="ptab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>'+fichaBody(tb,f,lv,S,sm)+'<div class="rw" style="margin-top:8px"><button data-m="toini" data-v="'+esc(sm.id)+'">+ Iniciativa</button><button data-fb="kick" data-u="'+esc(sm.id)+'">Remover da sala</button></div></div>'+ctlH(sm,f,lv);return h}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b||!MD)return;var a=b.dataset.m,v=b.dataset.v,i=+b.dataset.i,g=function(x){var q=document.getElementById(x);return q?q.value.trim():""},mine=true;
+if(a==="cmd"){var amt=Math.max(1,+g("mm-a")||1);MD.amt=amt;var c={t:b.dataset.t};if(c.t==="hp"||c.t==="mx"){c.k=b.dataset.k;c.v=(+b.dataset.s)*amt}else if(c.t==="cond"){c.n=b.dataset.n;c.on=b.dataset.on==="1"}sendCmd(MD.sel,c)}
+else if(a==="gab"){var n=g("mg-n");if(!n){toast("Dê um nome à habilidade.");return}sendCmd(MD.sel,{t:"ab",on:true,n:n,x:g("mg-x"),pe:g("mg-pe"),pa:g("mg-pa"),d:g("mg-d")})}
+else if(a==="tak"){var n2=g("mt-n");if(n2)sendCmd(MD.sel,{t:"ab",on:false,n:n2})}
+else if(a==="tgt"){envSave();MD.tab="env";MD.to=v;mdSave()}
+else if(a==="envk"){envSave();MD.envk=v;mdSave()}
+else if(a==="pre"){var p=PRE[i||+v];MD.envk=p[0];MD.evt=p[1].toUpperCase();MD.evx=p[2];mdSave()}
+else if(a==="envsend"){envSave();if(!(MD.evt||MD.evx)){toast("Escreva um título ou texto.");return}doShow(MD.envk||"drama",MD.evt||"",MD.evx||"",MD.to||"all")}
+else if(a==="envprev"){envSave();showOverlay(MD.envk||"drama",MD.evt||"",MD.evx||"",true);return}
+else if(a==="ssend"){doShow("info","Sorteio",MD.sor||"","all")}
+else if(a==="cfs"){var c2=MD.scenes[i];if(c2)doShow("drama",c2.n,c2.d||"","all")}
+else mine=false;
+if(mine){e.stopPropagation();roomRender()}},true);
+/* telas */
+function lobbyHTML(){var j=lget(ML),h="";
+if(j)h+='<div class="card"><b>Você está na sala '+esc(j.code)+'</b> <span class="sub">'+esc(j.room||"")+'</span><div class="rw" style="margin-top:8px"><button class="p" data-rm="gop">Voltar à sala</button><button data-fb="leave">Sair da sala</button></div></div>';
+h+='<h2>Entrar numa sala</h2><div class="card">'+(j?'<div class="sub">Saia da sala atual para entrar em outra.</div>':!saved.length?'<p class="sub">Salve uma ficha na aba Criar primeiro.</p>':'<input id="rcode" placeholder="Código da sala (6 letras)" value="'+esc(rIn.code)+'" style="text-transform:uppercase"><select id="rsel" style="margin-top:8px">'+saved.map(function(f,i){return '<option value="'+i+'">'+esc(f.name||"Sem nome")+'</option>'}).join("")+'</select><button class="p" data-fb="join" style="width:100%;margin-top:8px">Entrar na sala</button>')+'</div>';
+h+='<h2>Criar sala (mestre)</h2><div class="card"><input id="rname" placeholder="Nome da sala (ex: Mesa de sexta)" value="'+esc(rIn.name)+'"><button class="p" data-fb="mk" style="width:100%;margin-top:8px">Criar e abrir sala</button></div>';
+if(RM.rooms.length){h+='<h2>Minhas salas</h2>'+RM.rooms.map(function(r){return '<div class="card"><b>'+esc(r.name||"Sala")+'</b><br><span class="sub">Código: <b>'+esc(r.id)+'</b></span><div class="rw" style="margin-top:8px"><button class="p" data-rm="openr" data-c="'+esc(r.id)+'">Abrir sala</button><button data-fb="del" data-c="'+esc(r.id)+'">Apagar</button></div></div>'}).join("")}
+return h}
+function salas(){var el=document.getElementById("salas");if(!el)return;var a=document.getElementById("rcode"),b=document.getElementById("rname");if(a)rIn.code=a.value;if(b)rIn.name=b.value;
+el.innerHTML='<div id="acct2"></div>'+(FB.user?lobbyHTML():'')+'<details class="card"><summary><b>Sem login: enviar ficha por código</b></summary>'+salasOld()+'</details>';acct()}
+function rhead(title,code,m){return '<div class="rhead"><button data-rm="back">←</button><div><b>'+esc(title||"Sala")+'</b><div class="sub">Código <b>'+esc(code)+'</b> '+(m?'<button data-rm="copy" style="padding:2px 8px">copiar</button>':'')+'</div></div>'+(m?'<button data-rm="close">Fechar</button>':'')+'</div>'}
+function mView(){var r=RM.rooms.filter(function(x){return x.id===RM.open})[0]||{name:"Sala",id:RM.open};if(!MD||MDc!==RM.open)mdLoad(RM.open);return rhead(r.name,r.id,true)+pills()+({jog:jogH,env:envH,ini:iniH,npc:npcH,gat:gatH,not:notH,rel:relH,cen:cenH,sor:sorH,dad:dadH}[MD.tab]||jogH)()}
+function pView(){plEnsure();var j=lget(ML),f=saved.filter(function(x){return x.name===j.name})[0],h=rhead(j.room||"Sala",j.code,false);
+if(f){var S=pActive()?{pv:P.pv,pe:P.pe,san:P.san,pa:P.pa,post:P.post}:stat(f,null),cs=pActive()?(P.conds||[]):[];
+h+='<div class="card"><div style="display:flex;gap:12px;align-items:center">'+avF(f)+'<div><b>'+esc(f.name)+'</b><br><span class="sub">'+esc(R[f.race][0])+' · N.E. '+f.ne+'%</span></div></div><div style="margin-top:8px">PV '+S.pv[0]+'/'+S.pv[1]+'</div>'+mbar("pvb",S.pv)+'<div>PE '+S.pe[0]+'/'+S.pe[1]+'</div>'+mbar("peb",S.pe)+'<div>SAN '+S.san[0]+'/'+S.san[1]+'</div>'+mbar("snb",S.san)+(cs.length?'<div class="chips" style="margin-top:6px">'+cs.map(function(c){return '<span class="tag">'+esc(c)+'</span>'}).join(" ")+'</div>':"")+'<div class="rw" style="margin-top:8px"><button class="p" data-rm="jogar">Abrir minha ficha de jogo</button><button data-fb="upd">Atualizar na sala</button></div>'+(pActive()?"":'<div class="sub" style="margin-top:6px">Abra a ficha de jogo para o mestre ver seus PV ao vivo.</div>')+'</div>'}
+var sc=RP&&RP.pscene?jp(RP.pscene,null):null;if(sc)h+='<div class="card" style="border-color:var(--ac)"><div class="sub">CENA ATUAL</div><b style="font-size:20px">'+esc(sc.n)+'</b><p>'+esc(sc.d||"")+'</p></div>';
+var ini=RP&&RP.pinit?jp(RP.pinit,null):null;if(ini&&ini.list)h+='<div class="card"><b>Iniciativa · Rodada '+(+ini.round||1)+'</b>'+ini.list.map(function(e,i){return '<div class="ent'+(i===ini.cur?" cur":"")+'"><b style="flex:1">'+esc(e.n)+'</b><span>'+(+e.v||0)+'</span></div>'}).join("")+'</div>';
+if(SHOWLOG.length)h+='<div class="card"><b>Mensagens do mestre</b>'+SHOWLOG.slice(0,5).map(function(x){return '<div class="sub" style="padding:4px 0"><b>'+esc(x.t||"")+'</b> '+esc(x.x||"")+' · '+ago(x.ts)+'</div>'}).join("")+'</div>';
+var all=myRolls.map(function(x){return{t:x.t,ts:x.ts,w:"Você"}}).concat((jp(RP&&RP.prolls,[])||[]).map(function(x){return{t:x.t,ts:x.ts,w:"Mestre"}})).sort(function(a,b){return b.ts-a.ts}).slice(0,12);
+h+='<div class="card"><b>Rolagens da mesa</b><div class="rw" style="margin:8px 0">'+[4,6,8,10,12,20].map(function(d){return '<button data-dd="q" data-v="'+d+'">d'+d+'</button>'}).join("")+'</div>'+feed(all)+'</div>';
+return h+'<div class="rw"><button data-fb="leave">Sair da sala</button></div>'}
+function salaUI(){var el=document.getElementById("sala");if(!el)return;var h;
+if(!FB.user)h='<div class="card sub">Entre com o Google para usar as salas.</div>';
+else if(ROLE==="m"&&RM.open||(!ROLE&&RM.open&&!lget(ML)))h=mView();else if(lget(ML))h=pView();else h='<div class="card">Você não está em nenhuma sala.<div class="rw" style="margin-top:8px"><button class="p" data-rm="back">Ir para Salas</button></div></div>';el.innerHTML=h}
+function roomRender(){var s=document.getElementById("t-sala");if(s&&!s.hidden)salaUI();else salas()}
+function salasRefresh(){var s=document.getElementById("t-sala"),l=document.getElementById("t-salas"),t=(s&&!s.hidden)?s:(l&&!l.hidden?l:null);if(!t)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&t.contains(a)&&a.type!=="checkbox")return;if(t===s)salaUI();else salas()}
+window.TABHOOK=window.TABHOOK||{};TABHOOK.sala=salaUI;
+document.addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(!b)return;var a=b.dataset.rm;
+if(a==="back")tab("salas");else if(a==="copy"){try{navigator.clipboard.writeText(RM.open)}catch(x){}toast("Código copiado")}
+else if(a==="close"){closeRoom();ROLE="";tab("salas")}else if(a==="gop"){ROLE="p";tab("sala")}else if(a==="gom"){ROLE="m";tab("sala")}else if(a==="jogar")tab("jogar");else if(a==="openr"){var c=b.dataset.c;if(RM.open===c){ROLE="m";tab("sala")}else openRoom(c)}});
+document.addEventListener("click",function(e){var b=e.target.closest('[data-fb="leave"]');if(b)setTimeout(function(){ROLE="";tab("salas")},400)});
 </script>
 </body>
 </html>
