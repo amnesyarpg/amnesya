@@ -264,7 +264,7 @@ h+=(typeof rollCard==="function"?rollCard()+buffCard():"");h+='<div class="card"
 for(var j=0;j<=5;j++)h+='<button data-p="st" data-i="'+j+'" class="'+(j===P.st?"on":"")+'">'+j+'</button>';
 h+='</div><div>'+ST[P.st]+'</div></div>'+(P.san[0]<=0?'<div class="card warn">Sanidade 0: se perdeu alguém especial, entra em Fúria. PV também valem como PE e você fica imune a condições leves.</div>':'')+'<button data-p="rest" style="width:100%">Restaurar PV, PE e Sanidade</button>';
 if(P.log.length)h+='<ul class="log">'+P.log.slice(-8).reverse().map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>";
-h+=(typeof evoJ==="function"?evoJ():"");h+=cmbJ()+invJ()+uniJ()+xJ();h+=habR(rn);h+='<h2>Texto do livro · '+rn+'</h2><div class="card race"'+rcs(rn)+'>'+rtextJ(rn,P.c.ne)+'</div>';
+h+=(typeof evoJ==="function"?evoJ():"");h+=cmbJ()+invJ()+perfJ()+mgrJ()+uniJ()+xJ();h+=habR(rn);h+='<h2>Texto do livro · '+rn+'</h2><div class="card race"'+rcs(rn)+'>'+rtextJ(rn,P.c.ne)+'</div>';
 var op=[].map.call(el.querySelectorAll("details"),function(d){return d.open});el.innerHTML=h;[].forEach.call(el.querySelectorAll("details"),function(d,k){if(op[k])d.open=true})}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t){tab(t.dataset.tab);return}
 if(e.target.closest('[data-act="play"]')){startPlay();return}
@@ -526,7 +526,7 @@ function mkRoom(n){var c=genCode();rooms().doc(c).get().then(function(s){if(s.ex
 function joinRoom(c,i){c=String(c).trim().toUpperCase();var f=saved[i];if(!f||!c)return;rooms().doc(c).get().then(function(s){if(!s.exists){note("Sala não encontrada. Confira o código.");return}lset(ML,{code:c,name:f.name,room:s.data().name||""});return pushMember().then(function(){note("");salasRefresh()})}).catch(function(e){note(fberr(e))})}
 function pushMember(){var j=lget(ML);if(!FB.user||!j)return Promise.resolve();var f=saved.filter(function(x){return x.name===j.name})[0];if(!f)return Promise.resolve();var lv="";
 if(typeof P!=="undefined"&&P&&P.c&&P.c.name===f.name&&P.pv)lv=JSON.stringify({pv:P.pv,pe:P.pe,san:P.san,pa:P.pa,post:P.post,lost:P.lost||[],conds:P.conds||[]});
-return rooms().doc(j.code).collection("members").doc(FB.user.uid).set({name:f.name,pname:FB.user.displayName||"",ficha:JSON.stringify(strip(f)),live:lv,rolls:JSON.stringify((typeof myRolls!=="undefined"?myRolls:[]).slice(-12)),ts:Date.now()}).catch(function(e){note(fberr(e))})}
+return rooms().doc(j.code).collection("members").doc(FB.user.uid).set({name:f.name,pname:FB.user.displayName||"",ficha:JSON.stringify(strip(typeof P!=="undefined"&&P&&P.c&&P.c.name===f.name?P.c:f)),live:lv,rolls:JSON.stringify((typeof myRolls!=="undefined"?myRolls:[]).slice(-12)),ts:Date.now()}).catch(function(e){note(fberr(e))})}
 function roomSync(){if(!FB.user||!lget(ML))return;clearTimeout(rT);rT=setTimeout(pushMember,1200)}
 function memCard(m){var d=m.d,f=null,lv=null;try{f=chk(JSON.parse(d.ficha))}catch(e){}if(!f)return '<div class="card sub">Ficha inválida de '+esc(d.pname||"jogador")+'</div>';
 try{var l=JSON.parse(d.live||"null");if(l)lv={pv:[+l.pv[0]||0,+l.pv[1]||0],pe:[+l.pe[0]||0,+l.pe[1]||0],san:[+l.san[0]||0,+l.san[1]||0],pa:+l.pa||0,post:+l.post||0,lost:(l.lost||[]).map(String)}}catch(e){lv=null}
@@ -638,7 +638,7 @@ var es=bl("Passiva espiritual",fx.pasv)+bl("Habilidade espiritual 1",fx.esp0)+bl
 var ab=absl(fx);if(ab.length)h+='<div class="sub">Absorvidas</div>'+ab.map(function(x){return '<div class="card">'+esc(x)+'</div>'}).join("");
 var cc=cardCS(fx,false);if(cc)h+='<div class="sub">Caminho e subclasse</div>'+cc;
 var un=(fx.uni||[]).filter(function(u){return u.n||u.t});if(un.length)h+='<div class="sub">Únicas</div>'+un.map(function(u){return habCard(uniO(u),false,true)}).join("");
-if(lv&&lv.lost.length)h+='<div class="sub">Perdidas na sessão: '+lv.lost.map(esc).join(", ")+'</div>'}
+if(lv&&lv.lost.length)h+='<div class="sub">Perdidas na sessão: '+lv.lost.map(function(x){return esc(x.replace(/^[cs]:/,""))}).join(", ")+'</div>'}
 else if(tb==="itn"){h+=kv("Dinheiro",fx.dinheiro)+(fx.itens?bl("Itens",fx.itens):'<div class="sub" style="padding:8px 0">Nenhum item na ficha.</div>')}
 else{var cs=lv?lv.conds:[];h+=cs.length?cs.map(function(c){var x=EX.cond.filter(function(y){return y[0]===c})[0];return '<div class="card"><b>'+esc(c)+'</b><p>'+esc(x?x[1]:"")+'</p></div>'}).join(""):'<div class="sub">Nenhuma condição ativa agora.</div>'}
 return h}
@@ -921,7 +921,7 @@ FB.ok&&FB.auth&&FB.auth.onAuthStateChanged(function(u){if(u)setTimeout(plEnsure,
 function joinRoom(c,i){c=String(c).trim().toUpperCase();var f=saved[i];if(!f||!c)return;rooms().doc(c).get().then(function(s){if(!s.exists){note("Sala não encontrada. Confira o código.");return}lset(ML,{code:c,name:f.name,room:s.data().name||""});return pushMember().then(function(){note("");ROLE="p";plEnsure();tab("sala")})}).catch(function(e){note(fberr(e))})}
 var _or2=openRoom;openRoom=function(c){_or2(c);ROLE="m";tab("sala")};
 /* envio do mestre */
-function sendCmd(u,cmd){var m=RM.members.filter(function(x){return x.id===u})[0],arr=m?jp(m.d.cmds,[]):[];cmd.id=uid();arr.push(cmd);arr=arr.slice(-25);var js=JSON.stringify(arr);if(m)m.d.cmds=js;return rooms().doc(RM.open).collection("members").doc(u).update({cmds:js}).then(function(){toast("Enviado ✓")}).catch(function(e){note(fberr(e))})}
+function sendCmd(u,cmd){var m=RM.members.filter(function(x){return x.id===u})[0],arr=m?jp(m.d.cmds,[]):[];cmd.id=uid();arr.forEach(function(x){if(x&&x.img)x.img=""});arr.push(cmd);arr=arr.slice(-25);var js=JSON.stringify(arr);if(m)m.d.cmds=js;return rooms().doc(RM.open).collection("members").doc(u).update({cmds:js}).then(function(){toast("Enviado ✓")}).catch(function(e){note(fberr(e))})}
 function doShow(k,t,x,to,ex){ex=ex||{};if(to==="all"){pubUpd({pshow:JSON.stringify(Object.assign({id:uid(),k:k,t:t,x:x,ts:Date.now()},ex))});toast("Enviado a todos ✓")}else sendCmd(to,Object.assign({t:"show",k:k,ti:t,x:x},ex));MD.sent=(MD.sent||[]).concat([{k:k,t:t,to:to,ts:Date.now()}]).slice(-10);mdSave()}
 var PRE=[["drama","Vocês estão diante da morte","A escuridão se fecha. Cada segundo conta."],["drama","Algo observa vocês","Ninguém ousa se mexer."],["info","Rolem iniciativa","O combate começa agora."],["san","Teste de Sanidade","O que vocês viram não deveria existir."],["loot","Vocês encontraram algo","Algo brilha entre os destroços."],["info","Descanso","O grupo tem um momento de calma."]];
 function envSave(){var t=document.getElementById("ev-t"),x=document.getElementById("ev-x"),to=document.getElementById("ev-to");if(t)MD.evt=t.value;if(x)MD.evx=x.value;if(to)MD.to=to.value}
@@ -952,8 +952,8 @@ else if(a==="tak"){var n2=g("mt-n");if(n2)sendCmd(MD.sel,{t:"ab",on:false,n:n2})
 else if(a==="tgt"){envSave();MD.tab="env";MD.to=v;mdSave()}
 else if(a==="envk"){envSave();MD.envk=v;mdSave()}
 else if(a==="pre"){var p=PRE[i||+v];MD.envk=p[0];MD.evt=p[1].toUpperCase();MD.evx=p[2];mdSave()}
-else if(a==="envsend"){envSave();if(!(MD.evt||MD.evx)){toast("Escreva um título ou texto.");return}doShow(MD.envk||"drama",MD.evt||"",MD.evx||"",MD.to||"all")}
-else if(a==="envprev"){envSave();showOverlay(MD.envk||"drama",MD.evt||"",MD.evx||"",true);return}
+else if(a==="envsend"){envSave();if(!(MD.evt||MD.evx||EVI)){toast("Escreva um título, texto ou escolha uma imagem.");return}doShow(MD.envk||"drama",MD.evt||"",MD.evx||"",MD.to||"all",EVI?{img:EVI}:{});EVI=""}
+else if(a==="envprev"){envSave();showOverlay(MD.envk||"drama",MD.evt||"",MD.evx||"",true,{img:EVI});return}
 else if(a==="ssend"){doShow("info","Sorteio",MD.sor||"","all")}
 else if(a==="cfs"){var c2=MD.scenes[i];if(c2)doShow("drama",c2.n,c2.d||"","all")}
 else mine=false;
@@ -998,28 +998,36 @@ var LCAT={mon:["🐺 Criatura","drama"],npc:["🧍 Personagem","info"],loc:["�
 function resizeImg(file,max,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*k)||max,h=Math.round(im.height*k)||max,cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);cb(cv.toDataURL("image/jpeg",.7))};im.src=fr.result};fr.readAsDataURL(file)}
 document.addEventListener("change",function(e){var t=e.target;if(t.id!=="lf-f"||!t.files[0])return;resizeImg(t.files[0],360,function(d){LFI=d;var p=document.getElementById("lf-p");if(p)p.innerHTML='<img class="itimg" style="width:96px;height:96px" src="'+d+'" alt="">'});t.value=""});
 function libThumb(it){var u=imgOf(it);return u?'<img src="'+u+'" alt="">':'<div class="ph">'+esc((it.n||"?").slice(0,1).toUpperCase())+'</div>'}
-function libPrev(it){var u=imgOf(it),to=MD.lto||"all",cat=it.loc?"loc":it.c,own=(MD.lib||[]).some(function(x){return x.id===it.id}),isP=!!it.id;
-var h='<div class="card" style="border-color:var(--ac)">'+(u?'<img class="sh-img" style="max-height:34vh" src="'+u+'" alt="">':"")+'<b style="font-size:18px">'+esc(it.n)+'</b><p class="sub">'+esc(it.d||"")+'</p><select id="lib-to"><option value="all">Todos os jogadores</option>'+RM.members.map(function(m){var f=pf(m);return '<option value="'+esc(m.id)+'"'+(to===m.id?" selected":"")+'>'+esc(f?f.name:"Jogador")+'</option>'}).join("")+'</select><div class="rw" style="margin-top:8px;flex-wrap:wrap"><button class="p" data-m="lshow">'+(cat==="itm"?"Mostrar a foto":"Mostrar")+'</button>';
-if(cat==="itm")h+='<button data-m="lgive">Entregar ao inventário</button>';if(cat==="loc")h+='<button data-m="lloc">Definir como local atual</button><button data-m="llocx">Limpar local</button>';if(own)h+='<button data-m="ldel">Apagar</button>';
+function pubLib(){if(!RM.open)return;var L=(MD.lib||[]).filter(function(x){return x.pub}).map(function(x){return{id:x.id,c:x.c,n:x.n,d:x.d||"",who:x.who||"",does:x.does||"",lore:x.lore||"",img:x.img||""}}),js=JSON.stringify(L);if(js.length>700000){toast("Bestiário grande demais. Despublique algo.");return}pubUpd({plib:js})}
+function libPrev(it){var u=imgOf(it),to=MD.lto||"all",cat=it.loc?"loc":it.c,own=(MD.lib||[]).some(function(x){return x.id===it.id});
+var h='<div class="card" style="border-color:var(--ac)">'+(u?'<img class="sh-img" style="max-height:34vh" src="'+u+'" alt="">':"")+'<b style="font-size:18px">'+esc(it.n)+'</b>'+(it.pub?' <span class="tag">no bestiário</span>':"")+'<p class="sub">'+esc(it.d||"")+'</p>'+(it.who?'<div><b>Quem é:</b> '+esc(it.who)+'</div>':"")+(it.does?'<div><b>O que faz:</b> '+esc(it.does)+'</div>':"")+(it.lore?'<div><b>História:</b> '+esc(it.lore)+'</div>':"")+(it.secret?'<div class="warn"><b>Só para você:</b> '+esc(it.secret)+'</div>':"")
++'<select id="lib-to" style="margin-top:8px"><option value="all">Todos os jogadores</option>'+RM.members.map(function(m){var f=pf(m);return '<option value="'+esc(m.id)+'"'+(to===m.id?" selected":"")+'>'+esc(f?f.name:"Jogador")+'</option>'}).join("")+'</select><div class="rw" style="margin-top:8px;flex-wrap:wrap"><button class="p" data-m="lshow">'+(cat==="itm"?"Mostrar a foto":"Mostrar")+'</button>';
+if(it.lore)h+='<button data-m="lrev">Contar a história</button>';if(cat==="itm")h+='<button data-m="lgive">Entregar ao inventário</button>';if(cat==="loc")h+='<button data-m="lloc">Definir como local atual</button><button data-m="llocx">Limpar local</button>';
+if(own)h+='<button data-m="lpub">'+(it.pub?"Tirar do bestiário":"Publicar no bestiário")+'</button><button data-m="ledit">Editar</button><button data-m="ldel">Apagar</button>';
 return h+'</div></div>'}
-function libH(){var c=MD.lc||"mon",cats=[["mon","Monstros"],["npc","NPCs"],["loc","Locais"],["itm","Itens"],["bk","Do livro"]],h='<div class="pills">'+cats.map(function(q){return '<button class="'+(c===q[0]?"on":"")+'" data-m="lc" data-v="'+q[0]+'">'+q[1]+'</button>'}).join("")+'</div>';
+function libH(){var c=MD.lc||"mon",cats=[["mon","Monstros"],["npc","NPCs"],["loc","Locais"],["itm","Itens"],["bk","Do livro"]],ed=MD.ledit&&(MD.lib||[]).filter(function(x){return x.id===MD.ledit})[0],E=ed||{},h='<div class="pills">'+cats.map(function(q){return '<button class="'+(c===q[0]?"on":"")+'" data-m="lc" data-v="'+q[0]+'">'+q[1]+'</button>'}).join("")+'</div>';
 if(c==="bk")h+='<div class="sub">O livro não traz imagens de monstros, locais ou itens. Aqui estão a arte das raças e os cenários dele. Adicione os seus nas outras abas.</div>';
-else h+='<details class="card" '+(MD.lf?"open":"")+'><summary>+ Adicionar ao meu acervo</summary><select id="lf-c">'+cats.slice(0,4).map(function(q){return '<option value="'+q[0]+'"'+(q[0]===c?" selected":"")+'>'+q[1].replace(/s$/,"")+'</option>'}).join("")+'</select><input id="lf-n" placeholder="Nome" style="margin-top:6px"><textarea id="lf-d" rows="2" placeholder="Descrição (os jogadores leem)" style="width:100%;margin-top:6px"></textarea><input type="file" id="lf-f" accept="image/*" style="margin-top:6px"><div id="lf-p"></div><button class="p" data-m="ladd" style="width:100%;margin-top:6px">Salvar no acervo</button></details>';
+else h+='<details class="card" '+((MD.lf||ed)?"open":"")+'><summary>'+(ed?"Editando: "+esc(ed.n):"+ Adicionar ao meu acervo")+'</summary><select id="lf-c">'+cats.slice(0,4).map(function(q){return '<option value="'+q[0]+'"'+(q[0]===(E.c||c)?" selected":"")+'>'+q[1].replace(/s$/,"")+'</option>'}).join("")+'</select><input id="lf-n" placeholder="Nome" value="'+esc(E.n||"")+'" style="margin-top:6px"><textarea id="lf-d" rows="2" placeholder="Descrição (o que os jogadores veem)" style="width:100%;margin-top:6px">'+esc(E.d||"")+'</textarea><textarea id="lf-w" rows="2" placeholder="Quem é" style="width:100%;margin-top:6px">'+esc(E.who||"")+'</textarea><textarea id="lf-o" rows="2" placeholder="O que faz (comportamento, ataques, habilidades)" style="width:100%;margin-top:6px">'+esc(E.does||"")+'</textarea><textarea id="lf-l" rows="3" placeholder="História (uma mini historinha)" style="width:100%;margin-top:6px">'+esc(E.lore||"")+'</textarea><textarea id="lf-s" rows="2" placeholder="Notas secretas (só você vê, nunca é enviado)" style="width:100%;margin-top:6px">'+esc(E.secret||"")+'</textarea><input type="file" id="lf-f" accept="image/*" style="margin-top:6px"><div id="lf-p">'+(LFI?'<img class="itimg" style="width:96px;height:96px" src="'+LFI+'" alt="">':"")+'</div><label class="sub" style="display:block;margin-top:6px"><input type="checkbox" id="lf-pub" '+(E.pub?"checked":"")+'> Publicar no bestiário da sala (os jogadores veem tudo, menos as notas secretas)</label><button class="p" data-m="ladd" style="width:100%;margin-top:6px">'+(ed?"Salvar alterações":"Salvar no acervo")+'</button>'+(ed?'<button data-m="lcancel" style="width:100%;margin-top:6px">Cancelar edição</button>':"")+'</details>';
 var L=c==="bk"?bkl():(MD.lib||[]).filter(function(x){return x.c===c});
-h+=L.length?'<div class="lgrid">'+L.map(function(it){return '<div class="lc'+(MD.lsel===it.id?" on":"")+'" data-m="lsel" data-v="'+esc(it.id)+'">'+libThumb(it)+'<div class="sub">'+esc(it.n)+'</div></div>'}).join("")+'</div>':'<div class="card sub">Nada aqui ainda. Adicione a primeira entrada, com foto.</div>';
+h+=L.length?'<div class="lgrid">'+L.map(function(it){return '<div class="lc'+(MD.lsel===it.id?" on":"")+'" data-m="lsel" data-v="'+esc(it.id)+'">'+libThumb(it)+'<div class="sub">'+esc(it.n)+(it.pub?" ✓":"")+'</div></div>'}).join("")+'</div>':'<div class="card sub">Nada aqui ainda. Adicione a primeira entrada, com foto.</div>';
 var sel=(MD.lib||[]).concat(bkl()).filter(function(x){return x.id===MD.lsel})[0];if(sel)h+=libPrev(sel);return h}
 function giveItem(it,to){var ids=to==="all"?RM.members.map(function(m){return m.id}):[to];ids.forEach(function(u){sendCmd(u,{t:"item",n:it.n,d:it.d||"",ref:it.ref||"",img:it.img||""})})}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b||!MD)return;var a=b.dataset.m,v=b.dataset.v,g=function(x){var q=document.getElementById(x);return q?q.value.trim():""},mine=true;
-if(["lc","lsel","lshow","lgive","lloc","llocx","ldel","ladd"].indexOf(a)<0)return;
+if(["lc","lsel","lshow","lgive","lloc","llocx","ldel","ladd","lrev","lpub","ledit","lcancel"].indexOf(a)<0)return;
 var to=document.getElementById("lib-to");if(to)MD.lto=to.value;
 var all=(MD.lib||[]).concat(bkl()),it=all.filter(function(x){return x.id===MD.lsel})[0],cat=it&&(it.loc?"loc":it.c);
-if(a==="lc"){MD.lc=v;MD.lsel="";MD.lf=false}else if(a==="lsel"){MD.lsel=v}
-else if(a==="lshow"&&it){var L=LCAT[cat]||LCAT.info;doShow(L[1],it.n,it.d||"",MD.lto||"all",{cat:L[0],ref:it.ref||"",img:it.img||""})}
+if(a==="lc"){MD.lc=v;MD.lsel="";MD.lf=false;MD.ledit="";LFI=""}else if(a==="lsel"){MD.lsel=v}
+else if(a==="lshow"&&it){var L=LCAT[cat]||LCAT.info;doShow(L[1],it.n,(it.d||"")+(it.who?"\n"+it.who:""),MD.lto||"all",{cat:L[0],ref:it.ref||"",img:it.img||""})}
+else if(a==="lrev"&&it){doShow("info",it.n+" · história",it.lore||"",MD.lto||"all",{cat:"📜 História",ref:it.ref||"",img:it.img||""})}
 else if(a==="lgive"&&it){giveItem(it,MD.lto||"all");MD.sent=(MD.sent||[]).concat([{k:"loot",t:"Item: "+it.n,to:MD.lto||"all",ts:Date.now()}]).slice(-10)}
 else if(a==="lloc"&&it){pubUpd({pscene:JSON.stringify({n:it.n,d:it.d||"",ref:it.ref||"",img:it.img||""})});MD.show=-1;toast("Local atual definido ✓")}
 else if(a==="llocx"){pubUpd({pscene:""});MD.show=-1;toast("Local limpo")}
-else if(a==="ldel"&&it){MD.lib=(MD.lib||[]).filter(function(x){return x.id!==it.id});MD.lsel=""}
-else if(a==="ladd"){var n=g("lf-n");if(!n){toast("Dê um nome.");return}var ent={id:"u"+uid(),c:g("lf-c")||MD.lc||"mon",n:n,d:g("lf-d"),img:LFI};if(JSON.stringify((MD.lib||[]).concat([ent])).length>700000){toast("Acervo cheio. Apague algo antes.");return}MD.lib=(MD.lib||[]).concat([ent]);MD.lc=ent.c;MD.lsel=ent.id;MD.lf=false;LFI=""}
+else if(a==="ldel"&&it){MD.lib=(MD.lib||[]).filter(function(x){return x.id!==it.id});MD.lsel="";pubLib()}
+else if(a==="lpub"&&it){it.pub=!it.pub;pubLib()}
+else if(a==="ledit"&&it){MD.ledit=it.id;LFI=it.img||"";MD.lf=true}
+else if(a==="lcancel"){MD.ledit="";LFI="";MD.lf=false}
+else if(a==="ladd"){var n=g("lf-n");if(!n){toast("Dê um nome.");return}var pb=document.getElementById("lf-pub"),old=MD.ledit&&(MD.lib||[]).filter(function(x){return x.id===MD.ledit})[0],ent={id:old?old.id:"u"+uid(),c:g("lf-c")||MD.lc||"mon",n:n,d:g("lf-d"),who:g("lf-w"),does:g("lf-o"),lore:g("lf-l"),secret:g("lf-s"),img:LFI,pub:!!(pb&&pb.checked)};
+var nl=(MD.lib||[]).filter(function(x){return!old||x.id!==old.id}).concat([ent]);if(JSON.stringify(nl).length>700000){toast("Acervo cheio. Apague algo antes.");return}MD.lib=nl;MD.lc=ent.c;MD.lsel=ent.id;MD.lf=false;MD.ledit="";LFI="";pubLib()}
 else mine=false;
 if(mine){e.stopPropagation();mdSave();roomRender()}},true);
 /* inventário do jogador */
@@ -1041,6 +1049,40 @@ if(a==="anon")FB.auth.signInAnonymously().catch(function(x){note(x.code==="auth/
 else if(a==="link"&&FB.user){FB.user.linkWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(){note("");acct();toast("Conta vinculada ao Google ✓")}).catch(function(x){note(x.code==="auth/credential-already-in-use"?"Essa conta Google já tem fichas. Saia e entre com o Google para usá-la.":fberr(x))})}});
 document.addEventListener("click",function(e){var b=e.target.closest('[data-fb="logout"]');if(b&&FB.user&&FB.user.isAnonymous&&!confirm("Sem conta, sair apaga o acesso às suas salas neste navegador. Continuar?")){e.stopImmediatePropagation();e.preventDefault()}},true);
 if(FB.ok)acct();
+</script>
+<script>
+/* ===== Imagem na hora, bestiário, perfil editável e gerenciador de habilidades ===== */
+var EVI="";
+document.addEventListener("change",function(e){var t=e.target;if(t.id!=="ev-f"||!t.files[0])return;resizeImg(t.files[0],640,function(d){EVI=d;var p=document.getElementById("ev-p");if(p)p.innerHTML='<img class="itimg" style="width:120px;height:80px" src="'+d+'" alt="">'});t.value=""});
+var _eh=envH;envH=function(){return _eh().replace('<select id="ev-to"','<div class="sub" style="margin-top:6px">Imagem do momento (opcional, não fica salva)</div><input type="file" id="ev-f" accept="image/*"><div id="ev-p">'+(EVI?'<img class="itimg" style="width:120px;height:80px" src="'+EVI+'" alt="">':"")+'</div><select id="ev-to"')};
+function bestH(){var L=jp(RP&&RP.plib,[])||[];if(!L.length)return"";return '<div class="card"><b>Bestiário da sala</b>'+L.map(function(x){var u=imgOf(x);return '<details class="card"><summary><b>'+esc(x.n)+'</b> <span class="tag">'+esc((LCAT[x.c]||LCAT.info)[0])+'</span></summary>'+(u?'<img class="sh-img" style="max-height:30vh" src="'+u+'" alt="">':'')+'<p>'+esc(x.d||"")+'</p>'+(x.who?'<div><b>Quem é:</b> '+esc(x.who)+'</div>':'')+(x.does?'<div><b>O que faz:</b> '+esc(x.does)+'</div>':'')+(x.lore?'<div><b>História:</b> '+esc(x.lore)+'</div>':'')+'</details>'}).join("")+'</div>'}
+var _pv=pView;pView=function(){var h=_pv();return h.replace(/<div class="rw"><button data-fb="leave">Sair da sala<\/button><\/div>$/,function(m){return bestH()+m})};
+var _sp2=startPlay;startPlay=function(){_sp2.apply(this,arguments);if(P&&P.c)P.src=P.c.name};
+var _cc=cardCS;cardCS=function(f,j){if(!j||typeof P==="undefined"||!P||!P.lost||!f)return _cc(f,j);var g=Object.assign({},f);if(P.lost.indexOf("c:"+f.caminho)>=0)g.caminho="";if(P.lost.indexOf("s:"+f.sub)>=0)g.sub="";return _cc(g,j)};
+var PFL=[["idade","Idade","i"],["altura","Altura","i"],["familia","Família","i"],["faccao","Facção","i"],["origem","Origem","i"],["classe","Classe","i"],["sing","Singularidade","i"],["dinheiro","Dinheiro","i"],["trauma","Trauma","t"],["cond","Condições (texto livre)","t"],["itens","Itens","t"],["abs0","Absorvida 1","i"],["abs1","Absorvida 2","i"],["abs2","Absorvida 3","i"],["abs3","Absorvida 4","i"],["abs4","Absorvida 5","i"]];
+function perfJ(){var f=P.c.f||{},h='<details><summary>Perfil do personagem (editar tudo)</summary><div class="card"><label>Nome<input data-pn="1" value="'+esc(P.name||"")+'"></label><div style="display:flex;gap:12px;align-items:center;margin:8px 0">'+avHTML(f.img,P.name)+'<div><input type="file" id="pf-img" accept="image/*"><div class="rw" style="margin-top:6px"><button data-pf2="rmimg">Remover imagem</button></div></div></div>';
+PFL.forEach(function(q){h+='<label>'+q[1]+(q[2]==="t"?'<textarea data-pf="'+q[0]+'" rows="2"></textarea>':'<input data-pf="'+q[0]+'">')+'</label>'});
+return h+'<div class="sub" style="margin:8px 0">As mudanças valem na hora (o mestre vê) e ficam nesta ficha de jogo. Para guardar na ficha salva, toque abaixo.</div><button class="p" data-pf2="save" style="width:100%">Salvar na ficha salva</button></div></details>'}
+function mgrJ(){var c=P.c,f=c.f||{},r=parseR(R[c.race][0]),lost=P.lost||[],row=function(l,k){var off=lost.indexOf(k)>=0;return '<div class="row" style="padding:5px 0"><span'+(off?' style="opacity:.55;text-decoration:line-through"':'')+'>'+esc(l)+'</span><button data-mg="'+(off?"gain":"lose")+'" data-k="'+esc(k)+'">'+(off?"Devolver":"Tirar")+'</button></div>'};
+var h='<details><summary>Gerenciar habilidades (tirar e devolver)</summary><div class="card"><div class="sub">Tudo pode sair e voltar, caso a história peça.</div><div class="sub" style="margin-top:8px">Raça</div>'+[r.pas].concat(r.hab).filter(Boolean).map(function(o){return row(o.n,o.n)}).join("");
+if(f.caminho||f.sub)h+='<div class="sub" style="margin-top:8px">Classe</div>'+(f.caminho?row("Caminho: "+f.caminho,"c:"+f.caminho):"")+(f.sub?row("Subclasse: "+f.sub,"s:"+f.sub):"");
+var un=(f.uni||[]).filter(function(u){return u.n});if(un.length)h+='<div class="sub" style="margin-top:8px">Únicas</div>'+un.map(function(u){return row(u.n,u.n)}).join("");
+var sx=P.x||[];if(sx.length)h+='<div class="sub" style="margin-top:8px">Da sessão</div>'+sx.map(function(u,i){return '<div class="row" style="padding:5px 0"><span>'+esc(u.n)+'</span><button data-mg="xdel" data-i="'+i+'">Apagar</button></div>'}).join("");
+var F=[["pasv","Passiva espiritual"],["esp0","Habilidade espiritual 1"],["esp1","Habilidade espiritual 2"],["esp2","Habilidade espiritual 3"],["espec","Especialização"],["abs0","Absorvida 1"],["abs1","Absorvida 2"],["abs2","Absorvida 3"],["abs3","Absorvida 4"],["abs4","Absorvida 5"]],fr="";
+F.forEach(function(q){var v=f[q[0]],bk=(P.bk||{})[q[0]];if(v)fr+='<div class="row" style="padding:5px 0"><span>'+esc(q[1])+': '+esc(String(v).slice(0,30))+'</span><button data-mg="fclr" data-k="'+q[0]+'">Tirar</button></div>';else if(bk)fr+='<div class="row" style="padding:5px 0"><span style="opacity:.55;text-decoration:line-through">'+esc(q[1])+': '+esc(String(bk).slice(0,30))+'</span><button data-mg="fback" data-k="'+q[0]+'">Devolver</button></div>'});
+if(fr)h+='<div class="sub" style="margin-top:8px">Espirituais e absorvidas</div>'+fr;return h+'</div></details>'}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-mg]");if(!b||!P||!P.c)return;var a=b.dataset.mg,k=b.dataset.k,i=+b.dataset.i;P.lost=P.lost||[];P.c.f=P.c.f||{};
+if(a==="lose"){if(P.lost.indexOf(k)<0)P.lost.push(k);P.log.push("Perdeu: "+k.replace(/^[cs]:/,""))}
+else if(a==="gain"){P.lost=P.lost.filter(function(x){return x!==k});P.log.push("Recuperou: "+k.replace(/^[cs]:/,""))}
+else if(a==="xdel"){var u=(P.x||[])[i];if(u){P.x.splice(i,1);P.log.push("Apagou: "+u.n)}}
+else if(a==="fclr"){P.bk=P.bk||{};P.bk[k]=P.c.f[k];P.c.f[k]="";P.f=P.c.f;P.log.push("Tirou: "+k)}
+else if(a==="fback"){P.c.f[k]=(P.bk||{})[k]||"";if(P.bk)delete P.bk[k];P.f=P.c.f;P.log.push("Devolveu: "+k)}
+psave();play()});
+document.addEventListener("input",function(e){var t=e.target;if(!t.dataset||!t.dataset.pn||!P||!P.c)return;P.name=t.value;P.c.name=t.value;psave()});
+document.addEventListener("change",function(e){var t=e.target;if(t.id!=="pf-img"||!t.files[0]||!P||!P.c)return;resizeImg(t.files[0],240,function(d){P.c.f=P.c.f||{};P.c.f.img=d;P.f=P.c.f;psave();play();toast("Imagem atualizada.")});t.value=""});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-pf2]");if(!b||!P||!P.c)return;var a=b.dataset.pf2;
+if(a==="rmimg"){if(P.c.f)delete P.c.f.img;P.f=P.c.f;psave();play()}
+else if(a==="save"){var i=-1;saved.forEach(function(x,k){if(i<0&&x.name===(P.src||P.c.name))i=k});if(i<0){toast("Não achei a ficha salva. Salve pelo Criar.");return}var cp=JSON.parse(JSON.stringify(P.c));saved[i]=cp;P.src=cp.name;persist();toast("Ficha salva atualizada ✓")}});
 </script>
 </body>
 </html>
